@@ -1,5 +1,5 @@
 // Tukar nombor versi ini setiap kali fail app dikemas kini, supaya telefon ambil versi baharu.
-const VERSI = 'hafaz-mulk-v3';
+const VERSI = 'hafaz-mulk-v4';
 const FAIL = [
   './', './index.html', './pantau.html', './config.js', './pwa.js',
   './manifest.json', './manifest-pantau.json',

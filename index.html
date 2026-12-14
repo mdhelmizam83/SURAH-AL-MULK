@@ -51,6 +51,54 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
   <button class="ic" id="btnSet" aria-label="Tetapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <p id="iosTip" class="hide" style="margin:0 0 14px;font-size:13px;color:var(--gold)"></p>
+<style>
+.box{background:linear-gradient(180deg,#111a3d,#0b1230);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.box h2{margin:0 0 4px;font-size:22px}
+.box .lead{margin:0 0 12px;color:var(--mute);font-size:14px}
+.box label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px;color:var(--mute)}
+.box label small{font-weight:500}
+.box input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#16204a;border:1px solid #2c3b7a;border-radius:12px;min-height:50px;padding:0 14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0a1028;padding:5px;border-radius:16px;margin:4px 0 6px}
+.seg button{background:transparent;color:var(--mute);font-weight:700}
+.seg button.on{background:#1a2660;color:var(--ink);box-shadow:inset 0 0 0 1px #3a4c93}
+.full{width:100%;margin-top:16px}
+.amsg{color:var(--red);font-weight:700;min-height:22px;margin:10px 0 0}
+.kidl{display:grid;gap:10px;margin:8px 0 4px}
+.kidb{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 14px;border-radius:16px;background:#0f1738;border:1px solid #2c3b7a;min-height:64px}
+.kidb .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#04211a;background:var(--em);box-shadow:0 0 14px rgba(29,255,176,.6);flex:none}
+.kidb b{display:block;font-size:17px}
+.kidb span span{font-size:13px;color:var(--mute)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:16px 0 4px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+</style>
+<section class="box hide" id="vAuth">
+  <h2>Selamat datang</h2>
+  <p class="lead">Setiap keluarga ada akaun sendiri. Data anak anda tidak dapat dilihat oleh keluarga lain.</p>
+  <div class="seg"><button id="sLogin" class="on">Log masuk</button><button id="sReg">Daftar baharu</button></div>
+  <div id="fReg" class="hide">
+    <label for="rNama">Nama ibu atau bapa</label><input id="rNama" maxlength="50" placeholder="Contoh: Helmi">
+    <label for="rId">ID keluarga <small>(huruf kecil &amp; nombor, tanpa jarak)</small></label><input id="rId" maxlength="20" autocapitalize="off" autocomplete="username" placeholder="Contoh: keluargahelmi">
+  </div>
+  <div id="fLogin"><label for="lId">ID keluarga</label><input id="lId" maxlength="20" autocapitalize="off" autocomplete="username" placeholder="ID yang didaftarkan"></div>
+  <label for="aPin">PIN keluarga <small>(4–8 nombor)</small></label><input id="aPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••">
+  <div id="fReg2" class="hide"><label for="aPin2">Ulang PIN</label><input id="aPin2" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
+  <p class="amsg" id="aMsg"></p>
+  <button class="btn go full" id="aGo">Log masuk</button>
+  <p class="note">Simpan ID dan PIN ini. Ia juga digunakan untuk panel ibu bapa (pantau.html).</p>
+</section>
+
+<section class="box hide" id="vPick">
+  <h2>Siapa yang akan menghafal?</h2>
+  <p class="lead" id="pickLead"></p>
+  <div class="kidl" id="kidList"></div>
+  <div class="or">atau tambah anak baharu</div>
+  <label for="kNama">Nama anak</label><input id="kNama" maxlength="30" placeholder="Contoh: Aisyah">
+  <p class="amsg" id="kMsg"></p>
+  <button class="btn gold full" id="kAdd">Tambah dan mula menghafal</button>
+  <button class="btn ghost full" id="pickOut" style="margin-top:8px">Log keluar</button>
+</section>
+
+<div id="vMain" class="hide">
 <div class="bar"><i id="barFill"></i></div>
 <div class="prog"><span>Sudah hafal: <b id="doneN">0</b> / 30 ayat</span><span id="pct">0%</span></div>
 <p id="sync" style="margin:-10px 0 14px;font-size:13px;color:var(--mute)"></p>
@@ -153,6 +201,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 </section>
 <p class="note" id="nosr"></p>
 </div>
+</div>
 
 <style>
 .modal{position:fixed;inset:0;background:rgba(3,6,16,.8);display:grid;place-items:center;padding:16px;z-index:9}
@@ -169,20 +218,19 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 </style>
 <div class="modal hide" id="mSet"><div class="sheet">
   <h3>Tetapan</h3>
-  <label for="name">Nama anak</label><input id="name" maxlength="30" placeholder="Contoh: Aisyah">
-  <label for="kod">Kod anak (untuk ibu bapa pantau)</label><input id="kod" maxlength="30" autocapitalize="off" placeholder="Contoh: aisyah">
+  <p id="acc" style="margin:0 0 4px;color:var(--mute);font-size:14px"></p>
   <label for="qari">Suara qari</label>
   <select id="qari"><option value="ar.alafasy">Mishary Alafasy</option><option value="ar.husary">Mahmoud Al-Husary</option><option value="ar.minshawi">Al-Minshawi</option><option value="ar.abdulbasitmurattal">Abdul Basit</option></select>
   <label for="thr">Markah lulus: <b id="thrV">80</b>%</label><input type="range" id="thr" min="60" max="100" step="5">
-  <label for="pinNew">PIN ibu bapa baharu (4 nombor)</label><input id="pinNew" inputmode="numeric" maxlength="4" placeholder="Biar kosong jika tak tukar">
-  <label for="pinOld">PIN ibu bapa sekarang (wajib untuk simpan)</label><input id="pinOld" inputmode="numeric" maxlength="4" placeholder="Asal: 1234">
+  <label for="pinOld">PIN keluarga (wajib untuk simpan atau tukar)</label><input id="pinOld" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
   <p id="msg"></p>
+  <div class="row" style="justify-content:flex-start"><button class="btn" id="swKid">Tukar anak</button><button class="btn" id="logout">Log keluar</button></div>
   <div class="row"><button class="btn danger" id="reset">Padam kemajuan</button><button class="btn ghost" id="setX">Tutup</button><button class="btn go" id="setOk">Simpan</button></div>
 </div></div>
 
 <div class="modal hide" id="mPin"><div class="sheet">
-  <h3 id="pinT">Masukkan PIN ibu bapa</h3>
-  <input id="pin" inputmode="numeric" maxlength="4" placeholder="PIN 4 nombor" aria-label="PIN">
+  <h3 id="pinT">Masukkan PIN keluarga</h3>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN keluarga" aria-label="PIN">
   <p id="pinMsg" style="color:var(--red);font-weight:700;min-height:22px"></p>
   <div class="row"><button class="btn ghost" id="pinX">Batal</button><button class="btn go" id="pinOk">Sahkan</button></div>
 </div></div>
@@ -201,10 +249,17 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const KEY='hafazMulk_v1';
-let S={passed:{},best:{},name:'',kod:'',qari:'ar.alafasy',thr:80,pin:'1234',cur:1};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const AK='hafazMulk_auth';
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+const DEF={passed:{},best:{},name:'',kod:'',qari:'ar.alafasy',thr:80,cur:1};
+let S=Object.assign({},DEF);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const pkey=k=>'hafazMulk_p_'+AUTH.id+'_'+k;
+const save=()=>{if(AUTH&&S.kod)ls(pkey(S.kod),JSON.stringify(S))};
+function loadProfile(kod,nama){
+  S=Object.assign({},DEF);let got=null;try{got=JSON.parse(ls(pkey(kod))||'null')}catch(e){}
+  if(!got&&!ls('hafazMulk_migrated')){try{const old=JSON.parse(ls('hafazMulk_v1')||'null');if(old&&Object.keys(old.passed||{}).length){got=old;ls('hafazMulk_migrated','1')}}catch(e){}}
+  if(got)Object.assign(S,got);delete S.pin;S.kod=kod;S.name=nama||S.name||kod;ls(AK+'_last_'+AUTH.id,kod);save()}
 
 /* ---------- teks ---------- */
 const norm=t=>t.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/g,'')
@@ -230,25 +285,75 @@ function check(target,spoken){
   while(i>0&&j>0){if(same(target[i-1].n,spoken[j-1])&&dp[i][j]===dp[i-1][j-1]+1){ok[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
   return ok}
 
-/* ---------- hantar ke Google Sheet ---------- */
-const QK='hafazMulk_q';let Q=[];try{Q=JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){}
+/* ---------- pelayan (Google Sheet) ---------- */
 const API=()=>(window.API_URL||'').trim();
-const kodAnak=()=>S.kod||(S.name.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30))||'anak';
+async function post(body,auth){
+  const a=auth||AUTH||{};
+  const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({id:a.id,pin:a.pin},body))});
+  const j=await r.json();if(!j.ok){const e=new Error(j.error||'Ralat');e.auth=!!j.auth;throw e}return j.data}
+const netMsg=e=>e.message==='Failed to fetch'||e.name==='TypeError'?'Tiada internet. Cuba lagi.':e.message;
+const QK='hafazMulk_q2';let Q=[];try{Q=JSON.parse(ls(QK)||'[]')}catch(e){}
 let busy=false;
 function syncTxt(t){$('sync').textContent=t}
-function send(ev){if(!API())return;Q.push(Object.assign({kod:kodAnak(),nama:S.name},ev));if(Q.length>300)Q=Q.slice(-300);try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}flush()}
+function send(ev){if(!API()||!AUTH)return;Q.push(Object.assign({fid:AUTH.id,kod:S.kod,nama:S.name},ev));if(Q.length>300)Q=Q.slice(-300);ls(QK,JSON.stringify(Q));flush()}
 async function flush(){
-  if(!API()){syncTxt('');return}
-  if(busy)return;if(!Q.length){syncTxt('Kemajuan dihantar kepada ibu bapa (kod: '+kodAnak()+')');return}
+  if(!API()||!AUTH){syncTxt('');return}
+  if(busy)return;
+  if(!Q.length){syncTxt('Kemajuan dihantar kepada ibu bapa');return}
   busy=true;syncTxt('Menghantar kemajuan…');
   try{while(Q.length){
-      const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Q[0])});
-      const j=await r.json();if(!j.ok&&!/tidak sah/.test(j.error||''))throw new Error(j.error);
-      Q.shift();try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
-    syncTxt('Kemajuan dihantar kepada ibu bapa (kod: '+kodAnak()+')')}
-  catch(e){syncTxt('Belum dihantar ('+Q.length+'). Akan cuba lagi bila ada internet.')}
+      const it=Q[0];
+      if(it.fid===AUTH.id){const b=Object.assign({},it);delete b.fid;
+        try{await post(b)}catch(e){if(e.auth||!/tidak sah/.test(e.message))throw e}}
+      Q.shift();ls(QK,JSON.stringify(Q))}
+    syncTxt('Kemajuan dihantar kepada ibu bapa')}
+  catch(e){syncTxt(e.auth?'Belum dihantar: '+e.message:'Belum dihantar ('+Q.length+'). Akan cuba lagi bila ada internet.')}
   busy=false}
 window.addEventListener('online',flush);setInterval(flush,60000);
+/* ambil kemajuan dari pelayan (jika anak guna peranti lain) */
+async function pull(){
+  if(!API()||!AUTH||!S.kod)return;
+  try{const d=await post({action:'pantau',kod:S.kod});let ch=false;
+    d.ayat.forEach(o=>{if(o.lulus&&!S.passed[o.ayat]){S.passed[o.ayat]=true;ch=true}if(o.lulus&&o.markah>(S.best[o.ayat]||0)){S.best[o.ayat]=o.markah;ch=true}});
+    if(ch){save();show()}}catch(e){}}
+
+/* ---------- skrin ---------- */
+function screen(v){['vAuth','vPick','vMain'].forEach(id=>$(id).classList.toggle('hide',id!==v));$('btnSet').classList.toggle('hide',v!=='vMain')}
+let reg=false;
+function authMode(r){reg=r;$('sLogin').classList.toggle('on',!r);$('sReg').classList.toggle('on',r);['fReg','fReg2'].forEach(i=>$(i).classList.toggle('hide',!r));$('fLogin').classList.toggle('hide',r);$('aGo').textContent=r?'Daftar akaun':'Log masuk';$('aMsg').textContent=''}
+$('sLogin').onclick=()=>authMode(false);$('sReg').onclick=()=>authMode(true);
+$('aGo').onclick=async()=>{
+  if(!API()){$('aMsg').textContent='Pautan Apps Script belum dimasukkan dalam config.js.';return}
+  const pin=$('aPin').value.trim();let id,body;
+  if(reg){id=$('rId').value.trim().toLowerCase();const nm=$('rNama').value.trim();
+    if(!nm){$('aMsg').textContent='Isi nama ibu atau bapa.';return}
+    if(!/^[a-z0-9_-]{3,20}$/.test(id)){$('aMsg').textContent='ID keluarga mesti 3–20 huruf kecil atau nombor, tanpa jarak.';return}
+    if(!/^\d{4,8}$/.test(pin)){$('aMsg').textContent='PIN mesti 4 hingga 8 nombor.';return}
+    if(pin!==$('aPin2').value.trim()){$('aMsg').textContent='PIN tidak sama. Taip semula.';return}
+    body={action:'daftar',nama:nm}}
+  else{id=$('lId').value.trim().toLowerCase();if(!id||!pin){$('aMsg').textContent='Isi ID keluarga dan PIN.';return}body={action:'masuk'}}
+  $('aGo').disabled=true;$('aMsg').textContent='';
+  try{const d=await post(body,{id,pin});AUTH={id:d.id,pin,nama:d.nama};ls(AK,JSON.stringify(AUTH));$('aPin').value='';$('aPin2').value='';pick(d.anak)}
+  catch(e){$('aMsg').textContent=netMsg(e)}
+  $('aGo').disabled=false};
+let KIDS=[];
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(0,24)||'anak';
+function pick(list){
+  screen('vPick');$('kMsg').textContent='';$('kNama').value='';
+  $('pickLead').textContent='Akaun: '+AUTH.id;
+  const draw=l=>{KIDS=l;$('kidList').innerHTML=l.length?l.map(k=>`<button class="kidb" data-k="${esc(k.kod)}" data-n="${esc(k.nama||k.kod)}"><span class="av">${esc((k.nama||k.kod)[0].toUpperCase())}</span><span><b>${esc(k.nama||k.kod)}</b><span>${k.hafal} / 30 ayat dihafal</span></span></button>`).join(''):'<p class="note" style="text-align:start;margin:0">Belum ada anak didaftarkan.</p>'};
+  if(list)draw(list);else{$('kidList').innerHTML='<p class="note" style="margin:0">Memuatkan…</p>';post({action:'senarai'}).then(draw).catch(e=>{if(e.auth)return logoutNow();$('kidList').innerHTML='<p class="note" style="margin:0">'+esc(netMsg(e))+'</p>'})}
+}
+$('kidList').onclick=e=>{const b=e.target.closest('.kidb');if(!b)return;loadProfile(b.dataset.k,b.dataset.n);enter()};
+$('kAdd').onclick=async()=>{
+  const nm=$('kNama').value.trim();if(!nm){$('kMsg').textContent='Isi nama anak.';return}
+  let k=slug(nm),i=2;const used=new Set(KIDS.map(x=>x.kod));while(used.has(k))k=slug(nm).slice(0,22)+(i++);
+  $('kAdd').disabled=true;
+  try{await post({action:'log',jenis:'daftar',kod:k,nama:nm});loadProfile(k,nm);enter()}catch(e){if(e.auth)logoutNow();else $('kMsg').textContent=netMsg(e)}
+  $('kAdd').disabled=false};
+function logoutNow(){stopRec(true);stopAudio();if(AUTH)ls(AK+'_last_'+AUTH.id,null);AUTH=null;ls(AK,null);S=Object.assign({},DEF);$('lId').value='';authMode(false);screen('vAuth')}
+$('pickOut').onclick=logoutNow;
+function enter(){screen('vMain');if(!unlocked(S.cur))S.cur=1;show();flush();pull()}
 
 /* ---------- paparan ---------- */
 let mode='learn';
@@ -334,23 +439,22 @@ $('btnHint').onclick=()=>{const w=D.s[S.cur-1].split(' ');$('hint').textContent=
 let pinCb=null;
 function askPin(t,cb){$('pinT').textContent=t;$('pin').value='';$('pinMsg').textContent='';pinCb=cb;$('mPin').classList.remove('hide');setTimeout(()=>$('pin').focus(),50)}
 $('pinX').onclick=()=>$('mPin').classList.add('hide');
-$('pinOk').onclick=()=>{if($('pin').value!==S.pin){$('pinMsg').textContent='PIN salah';return}$('mPin').classList.add('hide');pinCb&&pinCb()};
+$('pinOk').onclick=()=>{if(!AUTH||$('pin').value.trim()!==AUTH.pin){$('pinMsg').textContent='PIN salah';return}$('mPin').classList.add('hide');pinCb&&pinCb()};
 $('btnParent').onclick=()=>askPin('Ibu bapa sahkan ayat '+S.cur+' sudah dihafal',()=>{stopRec(true);markPass(100);send({action:'log',jenis:'ayat',ayat:S.cur,markah:100,lulus:true,cara:'ibubapa',bacaan:''});
   $('result').innerHTML=`<div class="res ok"><div class="score">Lulus</div><p style="margin:6px 0 0;font-weight:700">Disahkan oleh ibu bapa.</p><div class="row">${S.cur<30?'<button class="btn go" id="toNext2">Teruskan ke ayat '+(S.cur+1)+'</button>':''}</div></div>`;
   if($('toNext2'))$('toNext2').onclick=()=>{mode='learn';go(S.cur+1)}});
 
 /* ---------- tetapan ---------- */
-$('btnSet').onclick=()=>{$('name').value=S.name;$('kod').value=S.kod||kodAnak();$('qari').value=S.qari;$('thr').value=S.thr;$('thrV').textContent=S.thr;$('pinNew').value='';$('pinOld').value='';$('msg').textContent='';$('mSet').classList.remove('hide')};
+$('btnSet').onclick=()=>{$('acc').textContent='Akaun keluarga: '+AUTH.id+' · Anak: '+S.name;$('qari').value=S.qari;$('thr').value=S.thr;$('thrV').textContent=S.thr;$('pinOld').value='';$('msg').textContent='';$('reset').dataset.c='';$('reset').textContent='Padam kemajuan';$('mSet').classList.remove('hide')};
 $('thr').oninput=()=>$('thrV').textContent=$('thr').value;
 $('setX').onclick=()=>$('mSet').classList.add('hide');
-$('setOk').onclick=()=>{
-  if($('pinOld').value!==S.pin){$('msg').textContent='Masukkan PIN ibu bapa sekarang untuk simpan.';return}
-  const np=$('pinNew').value.trim();if(np&&!/^\d{4}$/.test(np)){$('msg').textContent='PIN baharu mesti 4 nombor.';return}
-  const kd=$('kod').value.trim().toLowerCase();if(kd&&!/^[a-z0-9_-]{2,30}$/.test(kd)){$('msg').textContent='Kod anak hanya huruf kecil dan nombor, tanpa jarak.';return}
-  S.name=$('name').value.trim();S.kod=kd;S.qari=$('qari').value;S.thr=+$('thr').value;if(np)S.pin=np;save();$('mSet').classList.add('hide');show()};
-$('reset').onclick=()=>{if($('pinOld').value!==S.pin){$('msg').textContent='Masukkan PIN ibu bapa sekarang dahulu.';return}
+const pinOk=()=>{if($('pinOld').value.trim()===AUTH.pin)return true;$('msg').textContent='Masukkan PIN keluarga dahulu.';return false};
+$('setOk').onclick=()=>{if(!pinOk())return;S.qari=$('qari').value;S.thr=+$('thr').value;save();$('mSet').classList.add('hide');show()};
+$('swKid').onclick=()=>{if(!pinOk())return;$('mSet').classList.add('hide');stopRec(true);stopAudio();ls(AK+'_last_'+AUTH.id,null);pick()};
+$('logout').onclick=()=>{if(!pinOk())return;$('mSet').classList.add('hide');logoutNow()};
+$('reset').onclick=()=>{if(!pinOk())return;
   if($('reset').dataset.c!=='1'){$('reset').dataset.c='1';$('reset').textContent='Tekan lagi untuk padam';return}
-  $('reset').dataset.c='';$('reset').textContent='Padam kemajuan';S.passed={};S.best={};S.cur=1;save();send({action:'reset'});$('mSet').classList.add('hide');show()};
+  S.passed={};S.best={};S.cur=1;save();send({action:'reset'});$('mSet').classList.add('hide');show()};
 $('doneX').onclick=()=>$('mDone').classList.add('hide');
 
 /* ---------- butang ---------- */
@@ -360,8 +464,9 @@ $('tLearn').onclick=()=>{stopRec(true);setMode('learn')};
 $('tTest').onclick=()=>setMode('test');$('goTest').onclick=()=>setMode('test');
 $('tglTr').onclick=()=>$('trans').classList.toggle('hide');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();stopRec()}});
-if(!unlocked(S.cur))S.cur=1;
-show();flush();
+if(!AUTH){authMode(false);screen('vAuth')}
+else{const last=ls(AK+'_last_'+AUTH.id);
+  if(last){let nm='';try{nm=(JSON.parse(ls(pkey(last))||'{}').name)||''}catch(e){}loadProfile(last,nm);enter()}else pick()}
 }
 </script>
 </body>

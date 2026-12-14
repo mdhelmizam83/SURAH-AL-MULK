@@ -56,13 +56,22 @@ button:disabled{opacity:.5}
 .field{display:block;font-weight:700;font-size:14px;margin:12px 0 6px;color:var(--mute)}
 .inp{width:100%;font-size:16px;background:#16204a;border:1px solid #2c3b7a;border-radius:12px;min-height:50px;padding:0 14px;letter-spacing:.2em}
 .err{color:var(--red);font-weight:700;min-height:22px;margin:8px 0}
+.inp.plain{letter-spacing:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0a1028;padding:5px;border-radius:16px;margin:14px 0 2px}
+.seg button{background:transparent;border:0;color:var(--mute)}
+.seg button.on{background:#1a2660;color:var(--ink);box-shadow:inset 0 0 0 1px #3a4c93}
 </style>
 <p id="iosTip" class="hide" style="margin:0 0 14px;font-size:13px;color:var(--gold)"></p>
 <section class="card" id="vLogin">
-  <h3>Masuk panel ibu bapa</h3>
-  <p class="mute" style="margin:0">Masukkan PIN pantau yang ada dalam tab Tetapan di Google Sheet.</p>
-  <label class="field" for="pin">PIN pantau</label>
-  <input class="inp" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+  <h3 id="lgT">Log masuk panel ibu bapa</h3>
+  <p class="mute" style="margin:0">Guna ID keluarga dan PIN yang sama seperti dalam app anak. Setiap keluarga hanya nampak anak sendiri.</p>
+  <div class="seg"><button id="sLogin" class="on">Log masuk</button><button id="sReg">Daftar baharu</button></div>
+  <div id="fReg" class="hide"><label class="field" for="rNama">Nama ibu atau bapa</label><input class="inp plain" id="rNama" maxlength="50" placeholder="Contoh: Helmi"></div>
+  <label class="field" for="fid">ID keluarga</label>
+  <input class="inp plain" id="fid" maxlength="20" autocapitalize="off" autocomplete="username" placeholder="Contoh: keluargahelmi">
+  <label class="field" for="pin">PIN keluarga</label>
+  <input class="inp" id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••">
+  <div id="fReg2" class="hide"><label class="field" for="pin2">Ulang PIN</label><input class="inp" id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
   <p class="err" id="err"></p>
   <button class="go" id="masuk" style="width:100%">Masuk</button>
 </section>
@@ -203,8 +212,8 @@ button:disabled{opacity:.5}
 <script>
 {
 const $=id=>document.getElementById(id);
-const K='hafazMulk_pantau2';
-let A={pin:'',kod:''};try{Object.assign(A,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const K='hafazMulk_pantau3';
+let A={id:'',pin:'',kod:''};try{Object.assign(A,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(A))}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API=()=>(window.API_URL||'').trim();
@@ -221,15 +230,16 @@ let view='login',D=null,sel=0,all=false;
 function show(v){view=v;['vLogin','vKids','vDash'].forEach(id=>$(id).classList.toggle('hide',id!=='v'+v[0].toUpperCase()+v.slice(1)));
   $('back').classList.toggle('hide',v!=='dash');$('refresh').classList.toggle('hide',v==='login');}
 async function api(q){
-  const r=await fetch(API()+'?'+new URLSearchParams(q));const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
+  const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({id:A.id,pin:A.pin},q))});
+  const j=await r.json();if(!j.ok){const e=new Error(j.error);e.auth=!!j.auth;throw e}return j.data}
 function stamp(){$('upd').textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}
 function fail(e){const m=e.message==='Failed to fetch'?'Tiada internet atau pautan Apps Script salah.':e.message;
   if(view==='login'){$('err').textContent=m}else{$('upd').textContent=m}
-  if(/PIN/.test(m)){A.pin='';keep();show('login');$('err').textContent=m}}
+  if(e.auth){A.pin='';keep();show('login');$('err').textContent=m}}
 
 async function loadKids(){
   $('masuk').disabled=true;$('err').textContent='';$('upd').textContent='Memuatkan…';
-  try{const list=await api({action:'senarai',pin:A.pin});keep();drawKids(list);show('kids');stamp()}catch(e){fail(e)}
+  try{const list=await api({action:'senarai'});keep();drawKids(list);show('kids');stamp()}catch(e){fail(e)}
   $('masuk').disabled=false}
 function drawKids(list){
   $('kidsN').textContent=list.length+' orang';
@@ -237,11 +247,11 @@ function drawKids(list){
     <span class="av" style="--c:${colOf(k.kod)}">${esc(init(k.nama||k.kod))}</span>
     <span><b>${esc(k.nama||k.kod)}</b><span class="mini"><i style="width:${k.hafal/30*100}%"></i></span><span class="mute" style="font-size:13px">${esc(rel(k.akhir))}</span></span>
     <span class="n">${k.hafal}<small>/ 30</small></span></button>`).join('')
-   :'<p class="mute">Belum ada rekod. Pastikan app anak sudah disambung dan anak sudah buat ujian pertama.</p>'}
+   :'<p class="mute">Belum ada anak dalam akaun ini. Buka app Hafaz Al-Mulk di telefon anak, log masuk dengan ID ini dan tambah nama anak.</p>'}
 
 async function loadDash(){
   $('upd').textContent='Memuatkan…';
-  try{D=await api({action:'pantau',pin:A.pin,kod:A.kod});keep();drawDash();show('dash');stamp()}catch(e){fail(e)}}
+  try{D=await api({action:'pantau',kod:A.kod});keep();drawDash();show('dash');stamp()}catch(e){fail(e)}}
 function drawDash(){
   const m={};D.ayat.forEach(o=>m[o.ayat]=o);
   const done=D.ayat.filter(o=>o.lulus).length;let next=1;while(next<=30&&m[next]&&m[next].lulus)next++;
@@ -283,17 +293,28 @@ function drawLog(){
     if(o.jenis==='reset')return `<li><span class="dot no">↺</span><div><b>Kemajuan dipadam</b><div class="t">${esc(tgl(o.masa))}</div></div><span class="pill no">Reset</span></li>`;
     return `<li><span class="dot ${o.lulus?'ok':'no'}">${esc(o.ayat)}</span><div><b>Ayat ${esc(o.ayat)} · ${esc(o.markah)}%</b><div class="t">${esc(tgl(o.masa))} · ${o.cara==='ibubapa'?'Disahkan ibu bapa':'Semakan suara'}</div></div><span class="pill ${o.lulus?'ok':'no'}">${o.lulus?'Lulus':'Belum'}</span>${o.bacaan?`<details><summary>Apa yang didengar app</summary><p class="ar">${esc(o.bacaan)}</p></details>`:''}</li>`}).join(''):'<li><span class="t">Belum ada cubaan.</span></li>'}
 
-$('masuk').onclick=()=>{A.pin=$('pin').value.trim();if(!A.pin){$('err').textContent='Masukkan PIN.';return}loadKids()};
+let reg=false;
+function mode(r){reg=r;$('sLogin').classList.toggle('on',!r);$('sReg').classList.toggle('on',r);['fReg','fReg2'].forEach(i=>$(i).classList.toggle('hide',!r));$('masuk').textContent=r?'Daftar akaun':'Masuk';$('lgT').textContent=r?'Daftar akaun keluarga':'Log masuk panel ibu bapa';$('err').textContent=''}
+$('sLogin').onclick=()=>mode(false);$('sReg').onclick=()=>mode(true);
+$('masuk').onclick=async()=>{
+  const id=$('fid').value.trim().toLowerCase(),pin=$('pin').value.trim();
+  if(!/^[a-z0-9_-]{3,20}$/.test(id)){$('err').textContent='ID keluarga mesti 3–20 huruf kecil atau nombor, tanpa jarak.';return}
+  if(!/^\d{4,8}$/.test(pin)){$('err').textContent='PIN mesti 4 hingga 8 nombor.';return}
+  A.id=id;A.pin=pin;
+  if(reg){const nm=$('rNama').value.trim();if(!nm){$('err').textContent='Isi nama ibu atau bapa.';return}
+    if(pin!==$('pin2').value.trim()){$('err').textContent='PIN tidak sama. Taip semula.';return}
+    $('masuk').disabled=true;try{await api({action:'daftar',nama:nm});mode(false)}catch(e){$('masuk').disabled=false;fail(e);return}}
+  loadKids()};
 $('pin').onkeydown=e=>{if(e.key==='Enter')$('masuk').click()};
 $('kids').onclick=e=>{const b=e.target.closest('.kid');if(!b)return;A.kod=b.dataset.k;sel=0;all=false;loadDash()};
 $('parts').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;sel=+b.dataset.a;document.querySelectorAll('.cell').forEach(x=>x.classList.toggle('sel',+x.dataset.a===sel));drawInfo(sel)};
 $('more').onclick=()=>{all=true;drawLog()};
 $('back').onclick=()=>{A.kod='';keep();loadKids()};
 $('refresh').onclick=()=>view==='dash'?loadDash():loadKids();
-$('logout').onclick=()=>{A={pin:'',kod:''};keep();$('pin').value='';show('login')};
+$('logout').onclick=()=>{A={id:'',pin:'',kod:''};keep();$('pin').value='';show('login')};
 setInterval(()=>{if(!document.hidden&&view==='dash')loadDash()},60000);
 if(!API())$('cfg').textContent='Pautan Apps Script belum dimasukkan dalam fail config.js.';
-else if(A.pin){A.kod?loadDash():loadKids()}
+else if(A.id&&A.pin){$('fid').value=A.id;A.kod?loadDash():loadKids()}
 }
 </script>
 </body>
