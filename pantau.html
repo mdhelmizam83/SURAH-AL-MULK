@@ -9,151 +9,281 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#060a18;--card:#0d1430;--line:#1f2b5c;--ink:#eef3ff;--mute:#9fb0d9;--em:#1dffb0;--gold:#ffd23f;--pink:#ff3d8b;--red:#ff4d6d}
+:root{--bg:#060a18;--card:#0e1534;--line:#1f2b5c;--ink:#eef3ff;--mute:#9fb0d9;--em:#1dffb0;--gold:#ffd23f;--pink:#ff3d8b;--red:#ff4d6d;--blue:#4da3ff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#16245a 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+body{margin:0;background:radial-gradient(1100px 560px at 50% -12%,#17265e 0%,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button{border:0;cursor:pointer;border-radius:14px;min-height:46px;padding:0 16px;font-weight:700;background:#16204a;border:1px solid #2c3b7a}
+button{cursor:pointer;border-radius:14px;min-height:46px;padding:0 16px;font-weight:700;background:#16204a;border:1px solid #2c3b7a}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.go{background:var(--em);color:#04211a;border:0;box-shadow:0 0 20px rgba(29,255,176,.55)}
-.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
-.card{background:linear-gradient(180deg,#111a3d,#0b1230);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+button:disabled{opacity:.5}
+.go{background:var(--em);color:#04211a;border:0;box-shadow:0 0 22px rgba(29,255,176,.5)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.card{background:linear-gradient(180deg,#111a3e,#0b1230);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 small{font-size:13px;color:var(--mute);font-weight:600}
 .hide{display:none!important}
 .ar{font-family:"Amiri Quran",serif;direction:rtl}
-h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
-h1 b{color:var(--em);text-shadow:0 0 18px rgba(29,255,176,.7)}
-.sub{margin:2px 0 14px;color:var(--mute);font-size:14px}
+.mute{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;gap:10px">
-  <div style="flex:1"><h1>Pantau <b>Al-Mulk</b></h1><p class="sub" id="upd">Kemajuan hafazan anak</p></div>
-  <button id="out" class="hide">Tukar anak</button>
+
+<style>
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.brand h1{margin:0;font-size:23px;line-height:1.1;font-weight:800;flex:1}
+.brand h1 b{color:var(--em);text-shadow:0 0 18px rgba(29,255,176,.7)}
+.brand h1 small{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:3px}
+.icon{width:46px;padding:0;display:grid;place-items:center;flex:none}
+.icon svg{width:20px;height:20px}
+</style>
+<header class="brand">
+  <button class="icon hide" id="back" aria-label="Kembali ke senarai anak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1>Pantau <b>Al-Mulk</b><small id="upd">Panel ibu bapa</small></h1>
+  <button class="icon hide" id="refresh" aria-label="Muat semula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
 </header>
 
 <style>
-label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px;color:var(--mute)}
-.card input{width:100%;font-size:16px;background:#16204a;border:1px solid #2c3b7a;border-radius:12px;min-height:46px;padding:0 12px}
-#err{color:var(--red);font-weight:700;min-height:22px}
+.field{display:block;font-weight:700;font-size:14px;margin:12px 0 6px;color:var(--mute)}
+.inp{width:100%;font-size:16px;background:#16204a;border:1px solid #2c3b7a;border-radius:12px;min-height:50px;padding:0 14px;letter-spacing:.2em}
+.err{color:var(--red);font-weight:700;min-height:22px;margin:8px 0}
 </style>
-<section class="card" id="login">
-  <p style="margin:0">Masukkan kod anak yang sama seperti dalam Tetapan app Hafaz Al-Mulk.</p>
-  <label for="kod">Kod anak</label><input id="kod" autocapitalize="off" placeholder="Contoh: aisyah">
-  <label for="pin">PIN pantau</label><input id="pin" inputmode="numeric" maxlength="8" placeholder="PIN dalam Google Sheet (asal 1234)">
-  <p id="err"></p>
-  <button class="go" id="masuk" style="width:100%">Lihat kemajuan</button>
+<section class="card" id="vLogin">
+  <h3>Masuk panel ibu bapa</h3>
+  <p class="mute" style="margin:0">Masukkan PIN pantau yang ada dalam tab Tetapan di Google Sheet.</p>
+  <label class="field" for="pin">PIN pantau</label>
+  <input class="inp" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+  <p class="err" id="err"></p>
+  <button class="go" id="masuk" style="width:100%">Masuk</button>
 </section>
 
 <style>
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
-.ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--em) calc(var(--p)*1%),#18224e 0);box-shadow:0 0 26px rgba(29,255,176,.45)}
-.ring div{width:92px;height:92px;border-radius:50%;background:#0b1230;display:grid;place-items:center;text-align:center;line-height:1.1}
-.ring b{font-size:30px;color:var(--em)}
-.ring small{color:var(--mute);font-size:12px}
-.hero h2{margin:0;font-size:24px;line-height:1.15}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.stats div{background:#0a1028;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-.stats b{display:block;font-size:24px;color:var(--gold);text-shadow:0 0 14px rgba(255,210,63,.4)}
-.stats span{font-size:12px;color:var(--mute)}
-#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
-#grid div{min-height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;background:#0f1738;border:1px solid var(--line);color:#4f5f92;line-height:1}
-#grid div small{display:block;font-size:10px;font-weight:700;margin-top:2px}
-#grid .done{background:rgba(255,210,63,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.35)}
-#grid .try{background:rgba(255,61,139,.14);border-color:var(--pink);color:#ff9cc4}
-@media(max-width:420px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
-.key i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:5px}
-h3{margin:0 0 10px;font-size:18px}
-.log{list-style:none;margin:0;padding:0}
-.log li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
-.log li:first-child{border-top:0}
-.log b{font-size:15px}
-.log .t{font-size:13px;color:var(--mute)}
-.pill{font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;align-self:start}
-.ok{background:rgba(29,255,176,.15);color:var(--em)}
-.no{background:rgba(255,77,109,.15);color:#ff9aac}
-.log details{grid-column:1/-1;font-size:13px;color:var(--mute)}
-.log details p{font-size:20px;color:#c9d6ff;margin:4px 0 0;line-height:1.8}
+.kids{display:grid;gap:10px}
+.kid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;padding:14px;min-height:auto;border-radius:18px;background:#0f1738}
+.kid:hover{border-color:var(--em)}
+.av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#04211a;background:var(--c,var(--em));box-shadow:0 0 16px var(--c,var(--em))}
+.kid b{display:block;font-size:17px}
+.mini{height:8px;border-radius:99px;background:#1a2453;overflow:hidden;margin:6px 0 4px}
+.mini i{display:block;height:100%;background:linear-gradient(90deg,var(--em),var(--gold))}
+.kid .n{font-size:22px;font-weight:800;color:var(--gold);text-align:end;line-height:1}
+.kid .n small{display:block;font-size:11px;color:var(--mute);font-weight:600}
 </style>
-<div id="dash" class="hide">
+<section class="card hide" id="vKids">
+  <h3>Pilih anak <small id="kidsN"></small></h3>
+  <div class="kids" id="kids"></div>
+  <button id="logout" style="width:100%;margin-top:12px;background:transparent">Keluar</button>
+</section>
+
+<div id="vDash" class="hide">
+  <style>
+  .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+  .hero .av{width:64px;height:64px;font-size:26px}
+  .hero h2{margin:0;font-size:24px;line-height:1.15}
+  .status{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(29,255,176,.14);color:var(--em)}
+  .big{margin-top:16px}
+  .big .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .big .lbl b{font-size:30px;line-height:1;color:var(--em);text-shadow:0 0 18px rgba(29,255,176,.6)}
+  .big .lbl span{color:var(--mute);font-size:14px}
+  .track{height:16px;border-radius:99px;background:#16204a;border:1px solid var(--line);overflow:hidden}
+  .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--em),var(--gold));box-shadow:0 0 18px var(--em);transition:width .7s}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+  .tiles div{background:#0a1028;border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+  .tiles b{display:block;font-size:26px;line-height:1.1;color:var(--t,var(--gold));text-shadow:0 0 14px color-mix(in srgb,var(--t,var(--gold)) 45%,transparent)}
+  .tiles span{font-size:12px;color:var(--mute);line-height:1.3;display:block;margin-top:4px}
+  @media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
   <section class="card">
     <div class="hero">
-      <div class="ring" id="ring" style="--p:0"><div><span><b id="n">0</b><br><small>/ 30 ayat</small></span></div></div>
-      <div><h2 id="nama">—</h2><p class="sub" style="margin:4px 0 0" id="akhir"></p></div>
+      <div class="av" id="dAv">A</div>
+      <div><h2 id="dNama">—</h2><span class="status" id="dStatus"></span></div>
     </div>
-    <div class="stats">
-      <div><b id="sNext">1</b><span>Ayat sedang dihafal</span></div>
-      <div><b id="sToday">0</b><span>Cubaan hari ini</span></div>
-      <div><b id="sAll">0</b><span>Jumlah cubaan</span></div>
+    <div class="big">
+      <div class="lbl"><b id="dPct">0%</b><span id="dCount">0 / 30 ayat dihafal</span></div>
+      <div class="track"><i id="dBar"></i></div>
+      <p class="mute" style="margin:6px 0 0" id="dMula"></p>
+    </div>
+    <div class="tiles">
+      <div style="--t:var(--em)"><b id="tHafal">0</b><span>Ayat dihafal</span></div>
+      <div style="--t:var(--gold)"><b id="tAvg">0%</b><span>Purata markah semakan suara</span></div>
+      <div style="--t:var(--pink)"><b id="tWeek">0</b><span>Cubaan 7 hari</span></div>
+      <div style="--t:var(--blue)"><b id="tStreak">0</b><span>Hari berturut-turut</span></div>
     </div>
   </section>
+
+  <style>
+  .chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;padding-top:18px}
+  .col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+  .col .v{font-size:12px;font-weight:800;color:var(--ink)}
+  .col .b{width:100%;max-width:38px;border-radius:8px 8px 4px 4px;background:rgba(255,61,139,.35);border:1px solid var(--pink);position:relative;overflow:hidden;min-height:3px}
+  .col .b i{position:absolute;inset:auto 0 0 0;background:var(--em);box-shadow:0 0 12px var(--em)}
+  .col .d{font-size:12px;color:var(--mute)}
+  .col.today .d{color:var(--gold);font-weight:800}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:6px}
+  </style>
   <section class="card">
-    <h3>Peta 30 ayat</h3>
-    <div id="grid"></div>
-    <div class="key"><span><i style="background:var(--gold)"></i>Sudah hafal (markah terbaik)</span><span><i style="background:var(--pink)"></i>Sedang dicuba</span><span><i style="background:#1f2b5c"></i>Belum mula</span></div>
+    <h3>Aktiviti 7 hari <small id="wkSum"></small></h3>
+    <div class="chart" id="chart"></div>
+    <div class="legend"><span><i style="background:rgba(255,61,139,.5);border:1px solid var(--pink)"></i>Cubaan</span><span><i style="background:var(--em)"></i>Lulus</span></div>
   </section>
+
+  <style>
+  .part{margin-bottom:14px}
+  .part:last-child{margin-bottom:0}
+  .part .ph{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px}
+  .part .ph span{color:var(--mute);font-weight:600}
+  .cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+  .cell{min-height:46px;border-radius:10px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:14px;line-height:1.05;background:#0f1738;border:1px solid var(--line);color:#4f5f92;padding:0}
+  .cell small{display:block;font-size:10px;font-weight:700;margin-top:2px}
+  .cell.done{background:rgba(255,210,63,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.3)}
+  .cell.try{background:rgba(255,61,139,.14);border-color:var(--pink);color:#ff9cc4}
+  .cell.sel{outline:2px solid #fff;outline-offset:1px}
+  @media(max-width:520px){.cells{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cell{min-height:48px;font-size:15px}.cell small{font-size:11px}}
+  .info{margin-top:12px;background:#0a1028;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .info p{margin:0}
+  .info .ar{font-size:24px;line-height:1.9;margin:6px 0 0;color:#c9d6ff}
+  .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .kv div{font-size:12px;color:var(--mute)}
+  .kv b{display:block;font-size:15px;color:var(--ink)}
+  </style>
   <section class="card">
-    <h3>Aktiviti terkini</h3>
+    <h3>Peta hafazan <small>Tekan nombor ayat untuk butiran</small></h3>
+    <div id="parts"></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>Sudah hafal</span><span><i style="background:var(--pink)"></i>Sedang dicuba</span><span><i style="background:#1f2b5c"></i>Belum mula</span></div>
+    <div class="info" id="info"><p class="mute">Tekan mana-mana ayat untuk lihat markah, cubaan dan tarikh lulus.</p></div>
+  </section>
+
+  <style>
+  .warn{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .warn li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,61,139,.08);border:1px solid rgba(255,61,139,.4);border-radius:14px;padding:10px 12px}
+  .warn b{font-size:15px}
+  .warn .pill{flex:none}
+  </style>
+  <section class="card" id="attn">
+    <h3>Perlu perhatian</h3>
+    <ul class="warn" id="warn"></ul>
+  </section>
+
+  <style>
+  .log{list-style:none;margin:0;padding:0}
+  .log li{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+  .log li:first-child{border-top:0}
+  .dot{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px}
+  .dot.ok{background:rgba(29,255,176,.15);color:var(--em)}
+  .dot.no{background:rgba(255,77,109,.15);color:#ff9aac}
+  .log b{font-size:15px}
+  .log .t{font-size:13px;color:var(--mute)}
+  .pill{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .pill.ok{background:rgba(29,255,176,.15);color:var(--em)}
+  .pill.no{background:rgba(255,77,109,.15);color:#ff9aac}
+  .log details{grid-column:2/-1;font-size:13px;color:var(--mute)}
+  .log details p{font-size:20px;color:#c9d6ff;margin:4px 0 0;line-height:1.8}
+  </style>
+  <section class="card">
+    <h3>Aktiviti terkini <small id="logN"></small></h3>
     <ul class="log" id="log"></ul>
+    <button id="more" style="width:100%;margin-top:10px;background:transparent" class="hide">Lihat semua</button>
   </section>
-  <button id="refresh" style="width:100%">Muat semula</button>
 </div>
-<p id="cfg" style="color:var(--red);font-weight:700"></p>
+<p class="err" id="cfg"></p>
 </div>
 
 <script src="config.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const K='hafazMulk_pantau';
-let A={kod:'',pin:''};try{Object.assign(A,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='hafazMulk_pantau2';
+let A={pin:'',kod:''};try{Object.assign(A,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(A))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API=()=>(window.API_URL||'').trim();
-if(!API())$('cfg').textContent='Pautan Apps Script belum dimasukkan dalam fail config.js.';
+const COL=['#1dffb0','#ffd23f','#ff3d8b','#4da3ff','#b388ff','#ff9f43'];
+const colOf=k=>{let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
+const init=n=>(String(n).trim()[0]||'?').toUpperCase();
+const BLN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const HARI=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
+const tgl=s=>{if(!s)return '';const[d,t]=s.split(' ');const[y,m,dd]=d.split('-');return `${+dd} ${BLN[+m-1]} ${y}${t?', '+t:''}`};
+const rel=s=>{if(!s)return 'Belum ada aktiviti';const d=new Date(s.replace(' ','T')+':00+08:00');const m=Math.round((Date.now()-d)/6e4);
+  if(m<1)return 'Baru sahaja';if(m<60)return m+' minit lalu';if(m<1440)return Math.round(m/60)+' jam lalu';const h=Math.round(m/1440);return h===1?'Semalam':h+' hari lalu'};
+let view='login',D=null,sel=0,all=false;
 
-async function load(){
-  if(!API())return;
-  $('masuk').disabled=true;$('refresh').disabled=true;$('err').textContent='';$('upd').textContent='Memuatkan…';
-  try{
-    const r=await fetch(API()+'?action=pantau&kod='+encodeURIComponent(A.kod)+'&pin='+encodeURIComponent(A.pin));
-    const j=await r.json();
-    if(!j.ok)throw new Error(j.error);
-    try{localStorage.setItem(K,JSON.stringify(A))}catch(e){}
-    draw(j.data);$('login').classList.add('hide');$('dash').classList.remove('hide');$('out').classList.remove('hide');
-    const d=new Date();$('upd').textContent='Dikemas kini '+d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'});
-  }catch(e){
-    $('upd').textContent='Kemajuan hafazan anak';
-    if($('dash').classList.contains('hide'))$('err').textContent=e.message==='Failed to fetch'?'Tiada sambungan internet atau pautan salah.':e.message;
-    else $('upd').textContent='Gagal muat semula. Cuba lagi.';
-  }
-  $('masuk').disabled=false;$('refresh').disabled=false;
+function show(v){view=v;['vLogin','vKids','vDash'].forEach(id=>$(id).classList.toggle('hide',id!=='v'+v[0].toUpperCase()+v.slice(1)));
+  $('back').classList.toggle('hide',v!=='dash');$('refresh').classList.toggle('hide',v==='login');}
+async function api(q){
+  const r=await fetch(API()+'?'+new URLSearchParams(q));const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
+function stamp(){$('upd').textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}
+function fail(e){const m=e.message==='Failed to fetch'?'Tiada internet atau pautan Apps Script salah.':e.message;
+  if(view==='login'){$('err').textContent=m}else{$('upd').textContent=m}
+  if(/PIN/.test(m)){A.pin='';keep();show('login');$('err').textContent=m}}
+
+async function loadKids(){
+  $('masuk').disabled=true;$('err').textContent='';$('upd').textContent='Memuatkan…';
+  try{const list=await api({action:'senarai',pin:A.pin});keep();drawKids(list);show('kids');stamp()}catch(e){fail(e)}
+  $('masuk').disabled=false}
+function drawKids(list){
+  $('kidsN').textContent=list.length+' orang';
+  $('kids').innerHTML=list.length?list.map(k=>`<button class="kid" data-k="${esc(k.kod)}">
+    <span class="av" style="--c:${colOf(k.kod)}">${esc(init(k.nama||k.kod))}</span>
+    <span><b>${esc(k.nama||k.kod)}</b><span class="mini"><i style="width:${k.hafal/30*100}%"></i></span><span class="mute" style="font-size:13px">${esc(rel(k.akhir))}</span></span>
+    <span class="n">${k.hafal}<small>/ 30</small></span></button>`).join('')
+   :'<p class="mute">Belum ada rekod. Pastikan app anak sudah disambung dan anak sudah buat ujian pertama.</p>'}
+
+async function loadDash(){
+  $('upd').textContent='Memuatkan…';
+  try{D=await api({action:'pantau',pin:A.pin,kod:A.kod});keep();drawDash();show('dash');stamp()}catch(e){fail(e)}}
+function drawDash(){
+  const m={};D.ayat.forEach(o=>m[o.ayat]=o);
+  const done=D.ayat.filter(o=>o.lulus).length;let next=1;while(next<=30&&m[next]&&m[next].lulus)next++;
+  const c=colOf(D.kod);$('dAv').style.setProperty('--c',c);$('dAv').textContent=init(D.nama);
+  $('dNama').textContent=D.nama;
+  $('dStatus').textContent=next>30?'Khatam hafazan Surah al-Mulk':'Sedang menghafal ayat '+next;
+  const pct=Math.round(done/30*100);$('dPct').textContent=pct+'%';$('dCount').textContent=done+' / 30 ayat dihafal';$('dBar').style.width=pct+'%';
+  const last=D.log.length?D.log[0].masa:'';
+  $('dMula').textContent=(D.mula?'Mula '+tgl(D.mula).split(',')[0]+' · ':'')+'Aktiviti terakhir: '+rel(last);
+  $('tHafal').textContent=done;$('tAvg').textContent=D.purata+'%';
+  const wk=D.hari.reduce((s,h)=>s+h.cubaan,0),wl=D.hari.reduce((s,h)=>s+h.lulus,0);
+  $('tWeek').textContent=wk;$('tStreak').textContent=D.berturut;
+  $('wkSum').textContent=wl+' ayat lulus minggu ini';
+  const mx=Math.max(1,...D.hari.map(h=>h.cubaan));
+  $('chart').innerHTML=D.hari.map((h,i)=>{const dt=new Date(h.tarikh+'T12:00:00+08:00');
+    return `<div class="col ${i===6?'today':''}"><span class="v">${h.cubaan||''}</span><div class="b" style="height:${h.cubaan/mx*100}%"><i style="height:${h.cubaan?h.lulus/h.cubaan*100:0}%"></i></div><span class="d">${i===6?'Hari ini':HARI[dt.getDay()]}</span></div>`}).join('');
+  let p='';for(let s=0;s<3;s++){const a=s*10+1,b=a+9;let n=0,cells='';
+    for(let i=a;i<=b;i++){const o=m[i];if(o&&o.lulus)n++;
+      cells+=`<button class="cell ${o?(o.lulus?'done':'try'):''} ${sel===i?'sel':''}" data-a="${i}" aria-label="Ayat ${i}">${i}${o?`<small>${o.lulus?o.markah+'%':o.cubaan+'x'}</small>`:''}</button>`}
+    p+=`<div class="part"><div class="ph">Ayat ${a}–${b}<span>${n} / 10</span></div><div class="cells">${cells}</div></div>`}
+  $('parts').innerHTML=p;
+  const hard=D.ayat.filter(o=>!o.lulus&&o.cubaan>=3).concat(D.ayat.filter(o=>o.lulus&&o.cubaan>=5)).slice(0,3);
+  $('attn').classList.toggle('hide',!hard.length);
+  $('warn').innerHTML=hard.map(o=>`<li><span><b>Ayat ${o.ayat}</b><br><span class="mute" style="font-size:13px">${o.lulus?'Lulus selepas '+o.cubaan+' cubaan, eloklah ulang kaji':o.cubaan+' cubaan, belum lulus · markah terbaik '+o.markah+'%'}</span></span><span class="pill ${o.lulus?'ok':'no'}">${o.lulus?'Ulang kaji':'Bantu anak'}</span></li>`).join('');
+  drawLog();if(sel)drawInfo(sel);
 }
+function drawInfo(i){
+  const o=D.ayat.find(x=>x.ayat===i);
+  const last=D.log.find(x=>x.jenis==='ayat'&&x.ayat===i&&x.bacaan);
+  if(!o){$('info').innerHTML=`<p><b>Ayat ${i}</b> · <span class="mute">Belum mula</span></p>`;return}
+  $('info').innerHTML=`<p><b>Ayat ${i}</b> <span class="pill ${o.lulus?'ok':'no'}">${o.lulus?'Sudah hafal':'Belum lulus'}</span></p>
+   <div class="kv"><div><b>${o.markah}%</b>Markah terbaik</div><div><b>${o.cubaan}</b>Cubaan</div><div><b>${o.tarikh_lulus?esc(tgl(o.tarikh_lulus).split(',')[0]):'—'}</b>Tarikh lulus</div></div>
+   ${last?`<p class="mute" style="margin-top:10px;font-size:13px">Bacaan terakhir yang didengar app:</p><p class="ar">${esc(last.bacaan)}</p>`:''}`}
+function drawLog(){
+  const L=D.log.filter(o=>o.jenis!=='reset'||true);const show=all?L:L.slice(0,8);
+  $('logN').textContent=L.length?L.length+(L.length>=50?'+':'')+' rekod':'';
+  $('more').classList.toggle('hide',all||L.length<=8);
+  $('log').innerHTML=show.length?show.map(o=>{
+    if(o.jenis==='reset')return `<li><span class="dot no">↺</span><div><b>Kemajuan dipadam</b><div class="t">${esc(tgl(o.masa))}</div></div><span class="pill no">Reset</span></li>`;
+    return `<li><span class="dot ${o.lulus?'ok':'no'}">${esc(o.ayat)}</span><div><b>Ayat ${esc(o.ayat)} · ${esc(o.markah)}%</b><div class="t">${esc(tgl(o.masa))} · ${o.cara==='ibubapa'?'Disahkan ibu bapa':'Semakan suara'}</div></div><span class="pill ${o.lulus?'ok':'no'}">${o.lulus?'Lulus':'Belum'}</span>${o.bacaan?`<details><summary>Apa yang didengar app</summary><p class="ar">${esc(o.bacaan)}</p></details>`:''}</li>`}).join(''):'<li><span class="t">Belum ada cubaan.</span></li>'}
 
-function draw(d){
-  const m={};d.kemajuan.forEach(o=>m[o.ayat]=o);
-  const done=d.kemajuan.filter(o=>o.lulus).length;
-  let next=1;while(next<=30&&m[next]&&m[next].lulus)next++;
-  $('nama').textContent=d.nama||A.kod;
-  $('n').textContent=done;$('ring').style.setProperty('--p',done/30*100);
-  $('sNext').textContent=next>30?'Tamat':next;$('sToday').textContent=d.cubaan_hari_ini;$('sAll').textContent=d.jumlah_cubaan;
-  $('akhir').textContent=d.log.length?'Aktiviti terakhir: '+d.log[0].masa:'';
-  let g='';for(let n=1;n<=30;n++){const o=m[n];const c=o?(o.lulus?'done':'try'):'';g+=`<div class="${c}" title="Ayat ${n}"><span>${n}${o?`<small>${o.lulus?o.markah+'%':o.cubaan+'x'}</small>`:''}</span></div>`}
-  $('grid').innerHTML=g;
-  $('log').innerHTML=d.log.length?d.log.map(o=>{
-    if(o.jenis==='reset')return `<li><div><b>Kemajuan dipadam</b><div class="t">${esc(o.masa)}</div></div><span class="pill no">Reset</span></li>`;
-    const how=o.cara==='ibubapa'?'Disahkan ibu bapa':'Semakan suara';
-    return `<li><div><b>Ayat ${esc(o.ayat)} · ${esc(o.markah)}%</b><div class="t">${esc(o.masa)} · ${how}</div></div><span class="pill ${o.lulus?'ok':'no'}">${o.lulus?'Lulus':'Belum lulus'}</span>${o.bacaan?`<details><summary>Apa yang didengar oleh app</summary><p class="ar">${esc(o.bacaan)}</p></details>`:''}</li>`}).join(''):'<li><span class="t">Belum ada cubaan.</span></li>';
-}
-
-$('masuk').onclick=()=>{A.kod=$('kod').value.trim().toLowerCase();A.pin=$('pin').value.trim();
-  if(!A.kod||!A.pin){$('err').textContent='Isi kod anak dan PIN.';return}load()};
+$('masuk').onclick=()=>{A.pin=$('pin').value.trim();if(!A.pin){$('err').textContent='Masukkan PIN.';return}loadKids()};
 $('pin').onkeydown=e=>{if(e.key==='Enter')$('masuk').click()};
-$('refresh').onclick=load;
-$('out').onclick=()=>{A={kod:'',pin:''};try{localStorage.removeItem(K)}catch(e){}$('dash').classList.add('hide');$('login').classList.remove('hide');$('out').classList.add('hide');$('kod').value='';$('pin').value=''};
-setInterval(()=>{if(!document.hidden&&!$('dash').classList.contains('hide'))load()},60000);
-if(A.kod&&A.pin){$('kod').value=A.kod;load()}
+$('kids').onclick=e=>{const b=e.target.closest('.kid');if(!b)return;A.kod=b.dataset.k;sel=0;all=false;loadDash()};
+$('parts').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;sel=+b.dataset.a;document.querySelectorAll('.cell').forEach(x=>x.classList.toggle('sel',+x.dataset.a===sel));drawInfo(sel)};
+$('more').onclick=()=>{all=true;drawLog()};
+$('back').onclick=()=>{A.kod='';keep();loadKids()};
+$('refresh').onclick=()=>view==='dash'?loadDash():loadKids();
+$('logout').onclick=()=>{A={pin:'',kod:''};keep();$('pin').value='';show('login')};
+setInterval(()=>{if(!document.hidden&&view==='dash')loadDash()},60000);
+if(!API())$('cfg').textContent='Pautan Apps Script belum dimasukkan dalam fail config.js.';
+else if(A.pin){A.kod?loadDash():loadKids()}
 }
 </script>
 </body>
