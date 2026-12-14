@@ -74,6 +74,8 @@ button:disabled{opacity:.5}
   <div id="fReg2" class="hide"><label class="field" for="pin2">Ulang PIN</label><input class="inp" id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
   <p class="err" id="err"></p>
   <button class="go" id="masuk" style="width:100%">Masuk</button>
+  <button id="lupa" style="width:100%;margin-top:8px;background:transparent;border:0;color:var(--gold)">Lupa PIN?</button>
+  <p id="lupaBox" class="hide" style="margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.5);font-size:14px;line-height:1.55"></p>
 </section>
 
 <style>
@@ -293,6 +295,17 @@ function drawLog(){
     if(o.jenis==='reset')return `<li><span class="dot no">↺</span><div><b>Kemajuan dipadam</b><div class="t">${esc(tgl(o.masa))}</div></div><span class="pill no">Reset</span></li>`;
     return `<li><span class="dot ${o.lulus?'ok':'no'}">${esc(o.ayat)}</span><div><b>Ayat ${esc(o.ayat)} · ${esc(o.markah)}%</b><div class="t">${esc(tgl(o.masa))} · ${o.cara==='ibubapa'?'Disahkan ibu bapa':'Semakan suara'}</div></div><span class="pill ${o.lulus?'ok':'no'}">${o.lulus?'Lulus':'Belum'}</span>${o.bacaan?`<details><summary>Apa yang didengar app</summary><p class="ar">${esc(o.bacaan)}</p></details>`:''}</li>`}).join(''):'<li><span class="t">Belum ada cubaan.</span></li>'}
 
+
+async function lupa(el){
+  el.innerHTML='<b>Lupa PIN atau ID keluarga?</b><br>PIN tidak boleh dilihat oleh sesiapa, tetapi boleh ditetapkan semula oleh pentadbir app (orang yang berkongsi app ini dengan anda). Hubungi pentadbir dan beritahu nama anda.';
+  el.classList.remove('hide');
+  try{const r=await fetch(API());const j=await r.json();const h=j.ok&&j.data&&j.data.hubungi;
+    if(h){const p=document.createElement('p');p.style.margin='8px 0 0';const num=h.replace(/[^0-9]/g,'');
+      p.append('Hubungi pentadbir: ');
+      if(num.length>=9){const a=document.createElement('a');a.href='https://wa.me/'+(num.startsWith('0')?'6'+num:num);a.textContent=h+' (WhatsApp)';a.style.color='#1dffb0';a.style.fontWeight='800';p.append(a)}else{const b=document.createElement('b');b.textContent=h;p.append(b)}
+      el.append(p)}}catch(e){}
+}
+$('lupa').onclick=()=>lupa($('lupaBox'));
 let reg=false;
 function mode(r){reg=r;$('sLogin').classList.toggle('on',!r);$('sReg').classList.toggle('on',r);['fReg','fReg2'].forEach(i=>$(i).classList.toggle('hide',!r));$('masuk').textContent=r?'Daftar akaun':'Masuk';$('lgT').textContent=r?'Daftar akaun keluarga':'Log masuk panel ibu bapa';$('err').textContent=''}
 $('sLogin').onclick=()=>mode(false);$('sReg').onclick=()=>mode(true);

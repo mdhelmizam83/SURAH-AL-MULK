@@ -1,6 +1,6 @@
 // Daftar PWA, butang "Pasang app" dan label versi
 (function () {
-  var VERSI_APP = 'Versi 4 (14 Dis 2026)';
+  var VERSI_APP = 'Versi 5 (14 Dis 2026)';
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
   }
