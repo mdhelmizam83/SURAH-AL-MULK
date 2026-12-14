@@ -1,10 +1,10 @@
 // Tukar nombor versi ini setiap kali fail app dikemas kini, supaya telefon ambil versi baharu.
-const VERSI = 'hafaz-mulk-v2';
+const VERSI = 'hafaz-mulk-v3';
 const FAIL = [
   './', './index.html', './pantau.html', './config.js', './pwa.js',
   './manifest.json', './manifest-pantau.json',
-  './icons/anak-192.png', './icons/anak-512.png', './icons/anak-180.png',
-  './icons/pantau-192.png', './icons/pantau-512.png', './icons/pantau-180.png'
+  './anak-192.png', './anak-512.png', './anak-180.png',
+  './pantau-192.png', './pantau-512.png', './pantau-180.png'
 ];
 
 self.addEventListener('install', e => {
