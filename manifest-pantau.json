@@ -1,0 +1,18 @@
+{
+  "id": "./pantau.html",
+  "name": "Pantau Al-Mulk",
+  "short_name": "Pantau Al-Mulk",
+  "description": "Panel ibu bapa untuk memantau kemajuan hafazan Surah al-Mulk",
+  "lang": "ms",
+  "start_url": "./pantau.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060a18",
+  "theme_color": "#060a18",
+  "icons": [
+    { "src": "icons/pantau-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/pantau-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/pantau-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

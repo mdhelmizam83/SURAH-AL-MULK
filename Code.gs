@@ -34,6 +34,7 @@ function doGet(e) {
   return run(() => {
     const p = (e && e.parameter) || {};
     if (p.action === 'ping') return { ok: true, data: 'sedia' };
+    if (p.action === 'senarai') return senarai(p);
     if (p.action === 'pantau') return pantau(p);
     return { ok: false, error: 'Tindakan tidak dikenali' };
   });
@@ -133,29 +134,71 @@ function resetAnak(b) {
   });
 }
 
+const fmtD = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm') : String(v);
+function semakPin(p) { return hash(String(p.pin || '').trim()) === pinHash(); }
+
+/* Senarai semua anak untuk dipilih oleh ibu bapa */
+function senarai(p) {
+  if (!semakPin(p)) return { ok: false, error: 'PIN pantau salah' };
+  const m = {};
+  rows('log').list.forEach(o => {
+    const k = String(o.kod_anak); if (!k) return;
+    m[k] = m[k] || { kod: k, nama: '', hafal: 0, akhir: '' };
+    if (o.nama) m[k].nama = String(o.nama);
+    m[k].akhir = fmtD(o.masa);
+  });
+  rows('kemajuan').list.forEach(o => {
+    const k = String(o.kod_anak); if (!m[k]) m[k] = { kod: k, nama: String(o.nama), hafal: 0, akhir: fmtD(o.kali_akhir) };
+    if (o.lulus === 'YA') m[k].hafal++;
+  });
+  const list = Object.keys(m).map(k => m[k]).sort((a, b) => b.akhir.localeCompare(a.akhir));
+  return { ok: true, data: list };
+}
+
 function pantau(p) {
   if (!kodSah(p.kod)) return { ok: false, error: 'Kod anak tidak sah' };
-  if (hash(String(p.pin || '').trim()) !== pinHash()) return { ok: false, error: 'PIN pantau salah' };
-  const fmt = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm') : String(v);
-  const kem = rows('kemajuan').list.filter(o => o.kod_anak === p.kod).map(o => ({
-    ayat: Number(o.ayat), lulus: o.lulus === 'YA', markah: Number(o.markah_terbaik) || 0,
-    cubaan: Number(o.cubaan) || 0, kali_akhir: fmt(o.kali_akhir)
+  if (!semakPin(p)) return { ok: false, error: 'PIN pantau salah' };
+  const kem = rows('kemajuan').list.filter(o => o.kod_anak === p.kod);
+  const lg = rows('log').list.filter(o => o.kod_anak === p.kod).map(o => ({
+    masa: fmtD(o.masa), jenis: String(o.jenis), ayat: o.ayat === '' ? '' : Number(o.ayat),
+    markah: o.markah === '' ? '' : Number(o.markah), lulus: o.lulus === 'YA', cara: String(o.cara), bacaan: String(o.bacaan), nama: String(o.nama)
   }));
-  const lg = rows('log').list.filter(o => o.kod_anak === p.kod);
-  const nama = (lg.length && lg[lg.length - 1].nama) || (kem.length ? '' : '');
-  if (!kem.length && !lg.length) return { ok: false, error: 'Tiada rekod untuk kod ini lagi. Pastikan kod sama seperti dalam app anak.' };
-  const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (!kem.length && !lg.length) return { ok: false, error: 'Tiada rekod untuk anak ini lagi.' };
+
+  // tarikh lulus pertama setiap ayat (selepas reset terakhir)
+  let mula = 0; lg.forEach((o, i) => { if (o.jenis === 'reset') mula = i + 1; });
+  const aktif = lg.slice(mula), tLulus = {};
+  aktif.forEach(o => { if (o.jenis === 'ayat' && o.lulus && !tLulus[o.ayat]) tLulus[o.ayat] = o.masa; });
+
+  const ayat = kem.map(o => ({
+    ayat: Number(o.ayat), lulus: o.lulus === 'YA', markah: Number(o.markah_terbaik) || 0,
+    cubaan: Number(o.cubaan) || 0, kali_akhir: fmtD(o.kali_akhir), tarikh_lulus: tLulus[Number(o.ayat)] || ''
+  })).sort((a, b) => a.ayat - b.ayat);
+
+  // 7 hari terakhir
+  const hari = [], now0 = new Date();
+  for (let d = 6; d >= 0; d--) {
+    const t = Utilities.formatDate(new Date(now0.getTime() - d * 864e5), TZ, 'yyyy-MM-dd');
+    const x = aktif.filter(o => o.jenis === 'ayat' && o.masa.slice(0, 10) === t);
+    hari.push({ tarikh: t, cubaan: x.length, lulus: x.filter(o => o.lulus).length });
+  }
+  // hari aktif berturut-turut
+  const set = {}; aktif.forEach(o => { if (o.jenis === 'ayat') set[o.masa.slice(0, 10)] = 1; });
+  let streak = 0, d = 0;
+  const day = n => Utilities.formatDate(new Date(now0.getTime() - n * 864e5), TZ, 'yyyy-MM-dd');
+  if (!set[day(0)]) d = 1;
+  while (set[day(d)]) { streak++; d++; }
+
+  const uji = aktif.filter(o => o.jenis === 'ayat' && o.cara === 'suara');
+  const nama = (lg.length && lg[lg.length - 1].nama) || (kem.length && String(kem[0].nama)) || p.kod;
   return {
     ok: true,
     data: {
-      nama: String(nama),
-      kemajuan: kem,
-      jumlah_cubaan: lg.filter(o => o.jenis === 'ayat').length,
-      cubaan_hari_ini: lg.filter(o => o.jenis === 'ayat' && fmt(o.masa).slice(0, 10) === today).length,
-      log: lg.slice(-40).reverse().map(o => ({
-        masa: fmt(o.masa), jenis: String(o.jenis), ayat: o.ayat === '' ? '' : Number(o.ayat),
-        markah: o.markah === '' ? '' : Number(o.markah), lulus: o.lulus === 'YA', cara: String(o.cara), bacaan: String(o.bacaan)
-      }))
+      kod: p.kod, nama: nama, ayat: ayat, hari: hari, berturut: streak,
+      jumlah_cubaan: aktif.filter(o => o.jenis === 'ayat').length,
+      purata: uji.length ? Math.round(uji.reduce((s, o) => s + (Number(o.markah) || 0), 0) / uji.length) : 0,
+      mula: aktif.length ? aktif[0].masa : '',
+      log: lg.slice(-50).reverse().map(o => { delete o.nama; return o; })
     }
   };
 }
