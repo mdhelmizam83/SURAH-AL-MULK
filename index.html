@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060a18">
+<title>Hafaz Al-Mulk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060a18;--card:#0d1430;--line:#1f2b5c;--ink:#eef3ff;--mute:#9fb0d9;--em:#1dffb0;--gold:#ffd23f;--pink:#ff3d8b;--red:#ff4d6d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#16245a 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:46px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 120px}
+.ar{font-family:"Amiri Quran","Amiri",serif;direction:rtl}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header h1{margin:0;font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+header h1 b{color:var(--em);text-shadow:0 0 18px rgba(29,255,176,.7)}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.ic{width:46px;height:46px;flex:none;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.ic svg{width:22px;height:22px}
+.bar{height:12px;border-radius:99px;background:#121b40;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--em),var(--gold));box-shadow:0 0 16px var(--em);transition:width .6s}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:6px 0 16px}
+.prog b{color:var(--gold)}
+</style>
+<header>
+  <div style="flex:1">
+    <h1>Hafaz <b>Al-Mulk</b></h1>
+    <p id="hello">Satu ayat demi satu ayat</p>
+  </div>
+  <button class="ic" id="btnSet" aria-label="Tetapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<div class="bar"><i id="barFill"></i></div>
+<div class="prog"><span>Sudah hafal: <b id="doneN">0</b> / 30 ayat</span><span id="pct">0%</span></div>
+<p id="sync" style="margin:-10px 0 14px;font-size:13px;color:var(--mute)"></p>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-bottom:18px}
+#grid button{min-height:40px;border-radius:10px;font-weight:800;font-size:14px;background:#0f1738;border:1px solid var(--line);color:#4f5f92;position:relative}
+#grid button.open{color:var(--ink);border-color:#3a4c93}
+#grid button.done{background:rgba(255,210,63,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.35)}
+#grid button.cur{background:rgba(29,255,176,.15);border-color:var(--em);color:var(--em);box-shadow:0 0 14px rgba(29,255,176,.55);animation:pulse 1.6s infinite}
+#grid button.sel{outline:2px solid #fff;outline-offset:1px}
+@keyframes pulse{50%{box-shadow:0 0 22px rgba(29,255,176,.9)}}
+@media(max-width:420px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<div id="grid" aria-label="Senarai ayat"></div>
+
+<style>
+.card{background:linear-gradient(180deg,#111a3d,#0b1230);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top h2{flex:1;margin:0;font-size:20px;text-align:center}
+.top h2 small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.nav{width:46px;flex:none;background:#16204a;font-size:22px;font-weight:800}
+.nav:disabled{opacity:.3}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0a1028;padding:5px;border-radius:16px;margin-bottom:14px}
+.tabs button{background:transparent;color:var(--mute);font-weight:700}
+.tabs button.on{background:#1a2660;color:var(--ink);box-shadow:inset 0 0 0 1px #3a4c93}
+.tabs button.on.t2{background:rgba(255,61,139,.18);box-shadow:inset 0 0 0 1px var(--pink);color:#fff}
+.bism{text-align:center;font-size:24px;color:var(--gold);margin:0 0 6px;text-shadow:0 0 12px rgba(255,210,63,.4)}
+.ayat{font-size:clamp(28px,7.5vw,40px);line-height:2.1;text-align:center;margin:6px 0 10px;text-shadow:0 0 20px rgba(29,255,176,.18)}
+.num{display:inline-grid;place-items:center;width:1.5em;height:1.5em;font-size:.6em;border:2px solid var(--em);border-radius:50%;color:var(--em);margin-inline:6px;font-family:"Plus Jakarta Sans",sans-serif;vertical-align:middle}
+.trans{color:var(--mute);font-size:15px;border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}
+.hidden-box{text-align:center;padding:26px 10px;border:2px dashed #3a4c93;border-radius:18px;color:var(--mute);margin-bottom:12px}
+.hidden-box b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.hint{font-size:28px;color:var(--gold);margin-top:8px}
+</style>
+<section class="card" id="view">
+  <div class="top">
+    <button class="nav" id="prev" aria-label="Ayat sebelum">‹</button>
+    <h2 id="title">Ayat 1<small>Surah al-Mulk</small></h2>
+    <button class="nav" id="next" aria-label="Ayat seterusnya">›</button>
+  </div>
+  <div class="tabs">
+    <button id="tLearn" class="on">1. Dengar &amp; Baca</button>
+    <button id="tTest" class="t2">2. Uji Hafazan</button>
+  </div>
+
+  <style>
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+  .btn{padding:0 16px;background:#16204a;font-weight:700;border:1px solid #2c3b7a}
+  .btn.go{background:var(--em);color:#04211a;border:0;box-shadow:0 0 20px rgba(29,255,176,.55)}
+  .btn.gold{background:var(--gold);color:#2a2000;border:0;box-shadow:0 0 18px rgba(255,210,63,.5)}
+  .btn.ghost{background:transparent}
+  .btn svg{width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px}
+  select{font:inherit;font-weight:700;color:var(--ink);background:#16204a;border:1px solid #2c3b7a;border-radius:14px;min-height:46px;padding:0 10px;font-size:16px}
+  </style>
+  <div id="learn">
+    <p class="bism ar" id="bism"></p>
+    <div class="ayat ar" id="ayat"></div>
+    <div class="trans" id="trans"></div>
+    <div class="row">
+      <button class="btn go" id="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Dengar</button>
+      <select id="rep" aria-label="Ulang berapa kali"><option value="1">1 kali</option><option value="3" selected>3 kali</option><option value="5">5 kali</option><option value="10">10 kali</option></select>
+      <select id="spd" aria-label="Kelajuan"><option value="1">Laju biasa</option><option value="0.8">Perlahan</option></select>
+      <button class="btn ghost" id="tglTr">Terjemahan</button>
+    </div>
+    <div class="row"><button class="btn gold" id="goTest">Saya sudah hafal, uji saya</button></div>
+  </div>
+
+  <style>
+  #mic{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;margin:6px auto 8px;background:radial-gradient(circle at 35% 30%,#ff7ab0,var(--pink));box-shadow:0 0 0 8px rgba(255,61,139,.15),0 0 34px rgba(255,61,139,.7)}
+  #mic svg{width:46px;height:46px}
+  #mic.rec{animation:recp 1s infinite;background:radial-gradient(circle at 35% 30%,#ff9a9a,var(--red))}
+  @keyframes recp{50%{box-shadow:0 0 0 18px rgba(255,77,109,.18),0 0 50px rgba(255,77,109,.9)}}
+  #status{text-align:center;font-weight:700;margin:0}
+  #live{min-height:52px;text-align:center;font-size:22px;color:#c9d6ff;margin:8px 0;line-height:1.8}
+  .res{margin-top:12px;border-radius:18px;padding:14px;text-align:center}
+  .res.ok{background:rgba(29,255,176,.1);border:1px solid var(--em)}
+  .res.no{background:rgba(255,77,109,.1);border:1px solid var(--red)}
+  .score{font-size:46px;font-weight:800;line-height:1}
+  .ok .score{color:var(--em);text-shadow:0 0 20px var(--em)}
+  .no .score{color:var(--red)}
+  .words{font-size:26px;line-height:2;margin:10px 0}
+  .words span{padding:0 3px;border-radius:6px}
+  .words .g{color:var(--em)}
+  .words .r{color:#fff;background:rgba(255,77,109,.45);text-decoration:underline wavy var(--red)}
+  .note{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+  </style>
+  <div id="test" class="hide">
+    <div class="hidden-box"><b>Teks ayat disembunyikan</b>Baca ayat ini dari ingatan.<div class="hint ar" id="hint"></div></div>
+    <button id="mic" aria-label="Mula baca"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+    <p id="status">Tekan mikrofon, kemudian baca</p>
+    <div id="live" class="ar"></div>
+    <div class="row">
+      <button class="btn" id="btnHint">Bantuan: tunjuk awal ayat</button>
+      <button class="btn ghost" id="btnParent">Ibu bapa luluskan</button>
+    </div>
+    <div id="result"></div>
+    <p class="note">App ini menyemak perkataan sahaja. Tajwid dan makhraj masih perlu didengar oleh ibu bapa atau guru.</p>
+  </div>
+</section>
+<p class="note" id="nosr"></p>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(3,6,16,.8);display:grid;place-items:center;padding:16px;z-index:9}
+.sheet{width:100%;max-width:440px;background:#0f1738;border:1px solid #3a4c93;border-radius:22px;padding:18px;box-shadow:0 0 40px rgba(29,255,176,.2)}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.sheet label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px;color:var(--mute)}
+.sheet input,.sheet select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#16204a;border:1px solid #2c3b7a;border-radius:12px;min-height:46px;padding:0 12px}
+.sheet input[type=range]{padding:0;accent-color:var(--em)}
+.sheet .row{justify-content:flex-end;margin-top:16px}
+.danger{background:rgba(255,77,109,.15)!important;border-color:var(--red)!important;color:#ffb3c1}
+#msg{color:var(--red);font-weight:700;min-height:22px;margin:8px 0 0}
+.party{text-align:center}
+.party .big{font-size:40px;font-weight:800;color:var(--gold);text-shadow:0 0 24px var(--gold);line-height:1.1;margin:6px 0}
+</style>
+<div class="modal hide" id="mSet"><div class="sheet">
+  <h3>Tetapan</h3>
+  <label for="name">Nama anak</label><input id="name" maxlength="30" placeholder="Contoh: Aisyah">
+  <label for="kod">Kod anak (untuk ibu bapa pantau)</label><input id="kod" maxlength="30" autocapitalize="off" placeholder="Contoh: aisyah">
+  <label for="qari">Suara qari</label>
+  <select id="qari"><option value="ar.alafasy">Mishary Alafasy</option><option value="ar.husary">Mahmoud Al-Husary</option><option value="ar.minshawi">Al-Minshawi</option><option value="ar.abdulbasitmurattal">Abdul Basit</option></select>
+  <label for="thr">Markah lulus: <b id="thrV">80</b>%</label><input type="range" id="thr" min="60" max="100" step="5">
+  <label for="pinNew">PIN ibu bapa baharu (4 nombor)</label><input id="pinNew" inputmode="numeric" maxlength="4" placeholder="Biar kosong jika tak tukar">
+  <label for="pinOld">PIN ibu bapa sekarang (wajib untuk simpan)</label><input id="pinOld" inputmode="numeric" maxlength="4" placeholder="Asal: 1234">
+  <p id="msg"></p>
+  <div class="row"><button class="btn danger" id="reset">Padam kemajuan</button><button class="btn ghost" id="setX">Tutup</button><button class="btn go" id="setOk">Simpan</button></div>
+</div></div>
+
+<div class="modal hide" id="mPin"><div class="sheet">
+  <h3 id="pinT">Masukkan PIN ibu bapa</h3>
+  <input id="pin" inputmode="numeric" maxlength="4" placeholder="PIN 4 nombor" aria-label="PIN">
+  <p id="pinMsg" style="color:var(--red);font-weight:700;min-height:22px"></p>
+  <div class="row"><button class="btn ghost" id="pinX">Batal</button><button class="btn go" id="pinOk">Sahkan</button></div>
+</div></div>
+
+<div class="modal hide" id="mDone"><div class="sheet party">
+  <p class="bism ar" style="font-size:30px">مَا شَاءَ اللّٰهُ</p>
+  <div class="big">Tahniah!</div>
+  <p id="doneTxt">Semua 30 ayat Surah al-Mulk sudah dihafal.</p>
+  <div class="row" style="justify-content:center"><button class="btn gold" id="doneX">Alhamdulillah</button></div>
+</div></div>
+
+<audio id="aud" preload="none"></audio>
+<script src="config.js"></script>
+<script>const D={"bism": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "u": ["تَبَٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ", "ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًۭا ۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ", "ٱلَّذِى خَلَقَ سَبْعَ سَمَٰوَٰتٍۢ طِبَاقًۭا ۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَٰنِ مِن تَفَٰوُتٍۢ ۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍۢ", "ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًۭا وَهُوَ حَسِيرٌۭ", "وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَٰبِيحَ وَجَعَلْنَٰهَا رُجُومًۭا لِّلشَّيَٰطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ ٱلسَّعِيرِ", "وَلِلَّذِينَ كَفَرُوا۟ بِرَبِّهِمْ عَذَابُ جَهَنَّمَ ۖ وَبِئْسَ ٱلْمَصِيرُ", "إِذَآ أُلْقُوا۟ فِيهَا سَمِعُوا۟ لَهَا شَهِيقًۭا وَهِىَ تَفُورُ", "تَكَادُ تَمَيَّزُ مِنَ ٱلْغَيْظِ ۖ كُلَّمَآ أُلْقِىَ فِيهَا فَوْجٌۭ سَأَلَهُمْ خَزَنَتُهَآ أَلَمْ يَأْتِكُمْ نَذِيرٌۭ", "قَالُوا۟ بَلَىٰ قَدْ جَآءَنَا نَذِيرٌۭ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ ٱللَّهُ مِن شَىْءٍ إِنْ أَنتُمْ إِلَّا فِى ضَلَٰلٍۢ كَبِيرٍۢ", "وَقَالُوا۟ لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِىٓ أَصْحَٰبِ ٱلسَّعِيرِ", "فَٱعْتَرَفُوا۟ بِذَنۢبِهِمْ فَسُحْقًۭا لِّأَصْحَٰبِ ٱلسَّعِيرِ", "إِنَّ ٱلَّذِينَ يَخْشَوْنَ رَبَّهُم بِٱلْغَيْبِ لَهُم مَّغْفِرَةٌۭ وَأَجْرٌۭ كَبِيرٌۭ", "وَأَسِرُّوا۟ قَوْلَكُمْ أَوِ ٱجْهَرُوا۟ بِهِۦٓ ۖ إِنَّهُۥ عَلِيمٌۢ بِذَاتِ ٱلصُّدُورِ", "أَلَا يَعْلَمُ مَنْ خَلَقَ وَهُوَ ٱللَّطِيفُ ٱلْخَبِيرُ", "هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًۭا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ", "ءَأَمِنتُم مَّن فِى ٱلسَّمَآءِ أَن يَخْسِفَ بِكُمُ ٱلْأَرْضَ فَإِذَا هِىَ تَمُورُ", "أَمْ أَمِنتُم مَّن فِى ٱلسَّمَآءِ أَن يُرْسِلَ عَلَيْكُمْ حَاصِبًۭا ۖ فَسَتَعْلَمُونَ كَيْفَ نَذِيرِ", "وَلَقَدْ كَذَّبَ ٱلَّذِينَ مِن قَبْلِهِمْ فَكَيْفَ كَانَ نَكِيرِ", "أَوَلَمْ يَرَوْا۟ إِلَى ٱلطَّيْرِ فَوْقَهُمْ صَٰٓفَّٰتٍۢ وَيَقْبِضْنَ ۚ مَا يُمْسِكُهُنَّ إِلَّا ٱلرَّحْمَٰنُ ۚ إِنَّهُۥ بِكُلِّ شَىْءٍۭ بَصِيرٌ", "أَمَّنْ هَٰذَا ٱلَّذِى هُوَ جُندٌۭ لَّكُمْ يَنصُرُكُم مِّن دُونِ ٱلرَّحْمَٰنِ ۚ إِنِ ٱلْكَٰفِرُونَ إِلَّا فِى غُرُورٍ", "أَمَّنْ هَٰذَا ٱلَّذِى يَرْزُقُكُمْ إِنْ أَمْسَكَ رِزْقَهُۥ ۚ بَل لَّجُّوا۟ فِى عُتُوٍّۢ وَنُفُورٍ", "أَفَمَن يَمْشِى مُكِبًّا عَلَىٰ وَجْهِهِۦٓ أَهْدَىٰٓ أَمَّن يَمْشِى سَوِيًّا عَلَىٰ صِرَٰطٍۢ مُّسْتَقِيمٍۢ", "قُلْ هُوَ ٱلَّذِىٓ أَنشَأَكُمْ وَجَعَلَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَٰرَ وَٱلْأَفْـِٔدَةَ ۖ قَلِيلًۭا مَّا تَشْكُرُونَ", "قُلْ هُوَ ٱلَّذِى ذَرَأَكُمْ فِى ٱلْأَرْضِ وَإِلَيْهِ تُحْشَرُونَ", "وَيَقُولُونَ مَتَىٰ هَٰذَا ٱلْوَعْدُ إِن كُنتُمْ صَٰدِقِينَ", "قُلْ إِنَّمَا ٱلْعِلْمُ عِندَ ٱللَّهِ وَإِنَّمَآ أَنَا۠ نَذِيرٌۭ مُّبِينٌۭ", "فَلَمَّا رَأَوْهُ زُلْفَةًۭ سِيٓـَٔتْ وُجُوهُ ٱلَّذِينَ كَفَرُوا۟ وَقِيلَ هَٰذَا ٱلَّذِى كُنتُم بِهِۦ تَدَّعُونَ", "قُلْ أَرَءَيْتُمْ إِنْ أَهْلَكَنِىَ ٱللَّهُ وَمَن مَّعِىَ أَوْ رَحِمَنَا فَمَن يُجِيرُ ٱلْكَٰفِرِينَ مِنْ عَذَابٍ أَلِيمٍۢ", "قُلْ هُوَ ٱلرَّحْمَٰنُ ءَامَنَّا بِهِۦ وَعَلَيْهِ تَوَكَّلْنَا ۖ فَسَتَعْلَمُونَ مَنْ هُوَ فِى ضَلَٰلٍۢ مُّبِينٍۢ", "قُلْ أَرَءَيْتُمْ إِنْ أَصْبَحَ مَآؤُكُمْ غَوْرًۭا فَمَن يَأْتِيكُم بِمَآءٍۢ مَّعِينٍۭ"], "s": ["تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ", "الَّذِي خَلَقَ سَبْعَ سَمَاوَاتٍ طِبَاقًا ۖ مَا تَرَىٰ فِي خَلْقِ الرَّحْمَٰنِ مِنْ تَفَاوُتٍ ۖ فَارْجِعِ الْبَصَرَ هَلْ تَرَىٰ مِنْ فُطُورٍ", "ثُمَّ ارْجِعِ الْبَصَرَ كَرَّتَيْنِ يَنْقَلِبْ إِلَيْكَ الْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ", "وَلَقَدْ زَيَّنَّا السَّمَاءَ الدُّنْيَا بِمَصَابِيحَ وَجَعَلْنَاهَا رُجُومًا لِلشَّيَاطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ السَّعِيرِ", "وَلِلَّذِينَ كَفَرُوا بِرَبِّهِمْ عَذَابُ جَهَنَّمَ ۖ وَبِئْسَ الْمَصِيرُ", "إِذَا أُلْقُوا فِيهَا سَمِعُوا لَهَا شَهِيقًا وَهِيَ تَفُورُ", "تَكَادُ تَمَيَّزُ مِنَ الْغَيْظِ ۖ كُلَّمَا أُلْقِيَ فِيهَا فَوْجٌ سَأَلَهُمْ خَزَنَتُهَا أَلَمْ يَأْتِكُمْ نَذِيرٌ", "قَالُوا بَلَىٰ قَدْ جَاءَنَا نَذِيرٌ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ اللَّهُ مِنْ شَيْءٍ إِنْ أَنْتُمْ إِلَّا فِي ضَلَالٍ كَبِيرٍ", "وَقَالُوا لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِي أَصْحَابِ السَّعِيرِ", "فَاعْتَرَفُوا بِذَنْبِهِمْ فَسُحْقًا لِأَصْحَابِ السَّعِيرِ", "إِنَّ الَّذِينَ يَخْشَوْنَ رَبَّهُمْ بِالْغَيْبِ لَهُمْ مَغْفِرَةٌ وَأَجْرٌ كَبِيرٌ", "وَأَسِرُّوا قَوْلَكُمْ أَوِ اجْهَرُوا بِهِ ۖ إِنَّهُ عَلِيمٌ بِذَاتِ الصُّدُورِ", "أَلَا يَعْلَمُ مَنْ خَلَقَ وَهُوَ اللَّطِيفُ الْخَبِيرُ", "هُوَ الَّذِي جَعَلَ لَكُمُ الْأَرْضَ ذَلُولًا فَامْشُوا فِي مَنَاكِبِهَا وَكُلُوا مِنْ رِزْقِهِ ۖ وَإِلَيْهِ النُّشُورُ", "أَأَمِنْتُمْ مَنْ فِي السَّمَاءِ أَنْ يَخْسِفَ بِكُمُ الْأَرْضَ فَإِذَا هِيَ تَمُورُ", "أَمْ أَمِنْتُمْ مَنْ فِي السَّمَاءِ أَنْ يُرْسِلَ عَلَيْكُمْ حَاصِبًا ۖ فَسَتَعْلَمُونَ كَيْفَ نَذِيرِ", "وَلَقَدْ كَذَّبَ الَّذِينَ مِنْ قَبْلِهِمْ فَكَيْفَ كَانَ نَكِيرِ", "أَوَلَمْ يَرَوْا إِلَى الطَّيْرِ فَوْقَهُمْ صَافَّاتٍ وَيَقْبِضْنَ ۚ مَا يُمْسِكُهُنَّ إِلَّا الرَّحْمَٰنُ ۚ إِنَّهُ بِكُلِّ شَيْءٍ بَصِيرٌ", "أَمَّنْ هَٰذَا الَّذِي هُوَ جُنْدٌ لَكُمْ يَنْصُرُكُمْ مِنْ دُونِ الرَّحْمَٰنِ ۚ إِنِ الْكَافِرُونَ إِلَّا فِي غُرُورٍ", "أَمَّنْ هَٰذَا الَّذِي يَرْزُقُكُمْ إِنْ أَمْسَكَ رِزْقَهُ ۚ بَلْ لَجُّوا فِي عُتُوٍّ وَنُفُورٍ", "أَفَمَنْ يَمْشِي مُكِبًّا عَلَىٰ وَجْهِهِ أَهْدَىٰ أَمَّنْ يَمْشِي سَوِيًّا عَلَىٰ صِرَاطٍ مُسْتَقِيمٍ", "قُلْ هُوَ الَّذِي أَنْشَأَكُمْ وَجَعَلَ لَكُمُ السَّمْعَ وَالْأَبْصَارَ وَالْأَفْئِدَةَ ۖ قَلِيلًا مَا تَشْكُرُونَ", "قُلْ هُوَ الَّذِي ذَرَأَكُمْ فِي الْأَرْضِ وَإِلَيْهِ تُحْشَرُونَ", "وَيَقُولُونَ مَتَىٰ هَٰذَا الْوَعْدُ إِنْ كُنْتُمْ صَادِقِينَ", "قُلْ إِنَّمَا الْعِلْمُ عِنْدَ اللَّهِ وَإِنَّمَا أَنَا نَذِيرٌ مُبِينٌ", "فَلَمَّا رَأَوْهُ زُلْفَةً سِيئَتْ وُجُوهُ الَّذِينَ كَفَرُوا وَقِيلَ هَٰذَا الَّذِي كُنْتُمْ بِهِ تَدَّعُونَ", "قُلْ أَرَأَيْتُمْ إِنْ أَهْلَكَنِيَ اللَّهُ وَمَنْ مَعِيَ أَوْ رَحِمَنَا فَمَنْ يُجِيرُ الْكَافِرِينَ مِنْ عَذَابٍ أَلِيمٍ", "قُلْ هُوَ الرَّحْمَٰنُ آمَنَّا بِهِ وَعَلَيْهِ تَوَكَّلْنَا ۖ فَسَتَعْلَمُونَ مَنْ هُوَ فِي ضَلَالٍ مُبِينٍ", "قُلْ أَرَأَيْتُمْ إِنْ أَصْبَحَ مَاؤُكُمْ غَوْرًا فَمَنْ يَأْتِيكُمْ بِمَاءٍ مَعِينٍ"], "ms": ["Maha Berkat (serta Maha Tinggilah kelebihan) Tuhan yang menguasai pemerintahan (dunia dan akhirat); dan memanglah Ia Maha Kuasa atas tiap-tiap sesuatu;", "Dia lah yang telah mentakdirkan adanya mati dan hidup (kamu) - untuk menguji dan menzahirkan keadaan kamu: siapakah di antara kamu yang lebih baik amalnya; dan Ia Maha Kuasa (membalas amal kamu), lagi Maha Pengampun, (bagi orang-orang yang bertaubat);", "Dia lah yang telah mengaturkan kejadian tujuh petala langit yang berlapis-lapis; engkau tidak dapat melihat pada ciptaan Allah Yang Maha Pemurah itu sebarang keadaan yang tidak seimbang dan tidak munasabah; (jika engkau ragu-ragu) maka ulangilah pandangan - (mu) - dapatkah engkau melihat sebarang kecacatan?", "Kemudian ulangilah pandangan (mu) berkali-kali, nescaya pandanganmu itu akan berbalik kepadamu dengan hampa (daripada melihat sebarang kecacatan), sedang ia pula berkeadaan lemah lesu (kerana habis tenaga dengan sia-sia).", "Dan demi sesungguhnya! Kami telah menghiasi langit yang dekat (pada penglihatan penduduk bumi) dengan bintang-bintang, dan Kami jadikan bintang-bintang itu punca rejaman terhadap Syaitan-syaitan; dan Kami sediakan bagi mereka azab neraka yang menjulang-julang.", "Dan bagi orang-orang yang kufur ingkar terhadap Tuhan mereka, disediakan azab neraka Jahannam, dan itulah seburuk-buruk tempat kembali.", "Apabila mereka dicampakkan ke dalamnya, mereka mendengar suara jeritannya meraung-raung, sedang ia menggelegak.", "Hampir-hampir ia pecah berkecai-kecai kerana kuat marahnya. Tiap-tiap kali dicampakkan ke dalamnya sekumpulan besar (dari orang kafir), bertanyalah penjaga-penjaga neraka itu kepada mereka: \"Tidakkah kamu pernah didatangi seorang Rasul pemberi ingatan dan amaran (di dunia dahulu)?\"", "Mereka menjawab: \"Ada! Sebenarnya telah datang kepada kami seorang Rasul pemberi ingatan dan amaran, lalu kami dustakan serta kami katakan (kepadanya): Allah tidak menurunkan sesuatupun, kamu (wahai orang yang mendakwa menjadi Rasul) hanyalah berada dalam kesesatan yang besar! \"", "Dan mereka berkata: \"Kalaulah kami dahulu mendengar dan memahami (sebagai orang yang mencari kebenaran), tentulah kami tidak termasuk dalam kalangan ahli neraka\".", "Akhirnya mereka mengakui dosa-dosa mereka (sebagai orang-orang yang kufur ingkar), maka tetaplah jauhnya rahmat Allah dari ahli neraka.", "Sesungguhnya orang-orang yang takut (melanggar hukum) Tuhannya semasa mereka tidak dilihat orang dan semasa mereka tidak melihat azab Tuhan, mereka beroleh keampunan dan pahala yang besar.", "Dan tuturkanlah perkataan kamu dengan perlahan atau dengan nyaring, (sama sahaja keadaannya kepada Allah), kerana sesungguhnya Allah Maha Mengetahui akan segala (isi hati) yang terkandung di dalam dada.", "Tidakkah Allah yang menciptakan sekalian makhluk itu mengetahui (segala-galanya)? Sedang Ia Maha Halus urusan PentadbiranNya, lagi Maha Mendalam PengetahuanNya!", "Dia lah yang menjadikan bumi bagi kamu: mudah digunakan, maka berjalanlah di merata-rata ceruk rantaunya, serta makanlah dari rezeki yang dikurniakan Allah; dan (ingatlah), kepada Allah jualah (tempat kembali kamu sesudah) dibangkitkan hidup semula; (maka hargailah nikmatNya dan takutilah kemurkaanNya).", "Patutkah kamu merasa aman (tidak takut) kepada Tuhan yang pusat pemerintahanNya di langit itu: menunggang-balikkan bumi menimbus kamu, lalu bergegarlah bumi itu dengan serta-merta (melenyapkan kamu di bawahnya)?", "Atau patutkah kamu merasa aman (tidak takut) kepada Allah yang pusat pemerintahanNya di langit itu: menghantarkan kepada kamu angin ribut yang menghujani kamu dengan batu; maka dengan itu, kamu akan mengetahui kelak bagaimana buruknya kesan amaranKu?", "Dan demi sesungguhnya! orang-orang (kafir) yang terdahulu daripada mereka telah mendustakan (rasul-rasulnya lalu mereka dibinasakan); dengan yang demikian, (perhatikanlah) bagaimana buruknya kesan kemurkaanKu.", "Patutkah mereka menutup mata dan tidak memerhatikan (kekuasaan Allah pada) burung-burung yang terbang di atas mereka, (siapakah yang menjaganya ketika) burung-burung itu mengembang dan menutupkan sayapnya? Tidak ada yang menahannya (daripada jatuh) melainkan (kekuasaan) Allah Yang Maha Pemurah. Sesungguhnya Ia Maha Melihat serta mengetahui akan tiap-tiap sesuatu.", "Bahkan siapa dia yang menjadi tentera bagi kamu, yang akan menolong kamu selain dari Allah Yang Maha Pemurah? (Sebenarnya) orang-orang yang kafir tidak lain hanyalah berada dalam keadaan terpedaya.", "Atau siapa dia yang dapat memberi rezeki kepada kamu jika Allah menahan rezekiNya? (Tidak ada sesiapapun), bahkan mereka (yang musyrik itu) kekal terus dalam keadaan sombong angkuh serta melarikan diri (dari kebenaran).", "Maka adakah orang yang berjalan (melalui jalan yang tidak betul, yang menyebabkan dia selalu jatuh) tersungkur di atas mukanya: boleh mendapat hidayah - atau orang yang berjalan tegak betul, melalui jalan yang lurus rata?", "Katakanlah (wahai Muhammad): \"Allah yang menciptakan kamu (dari tiada kepada ada), dan mengadakan bagi kamu pendengaran dan penglihatan serta hati (untuk kamu bersyukur, tetapi) amatlah sedikit kamu bersyukur\".", "Katakanlah lagi: \"Dia lah yang mengembangkan kamu di bumi, dan kepadaNyalah kamu akan dihimpunkan\".", "Dan mereka (yang ingkar) berkata: \"Bilakah datangnya (hari kiamat) yang dijanjikan itu, jika betul kamu orang-orang yang benar?\"", "Katakanlah (wahai Muhammad): \"Sesungguhnya ilmu pengetahuan (tentang masa kedatangannya) hanya ada pada sisi Allah, dan sesungguhnya aku hanyalah seorang Rasul pemberi ingatan dan amaran yang terang nyata\".", "Kemudian apabila (datang kiamat dan) mereka melihat (azab) yang dijanjikan itu secara dekat, muramlah muka orang-orang yang kafir itu, serta dikatakan (kepada mereka): \"Inilah dia yang dahulu kamu kerap kali minta disegerakan kedatangannya!\".", "Tanyalah (wahai Muhammad, kepada mereka): \"Bagaimana fikiran kamu, jika Allah binasakan daku dan orang-orang yang bersama-sama denganku (sebagaimana yang kamu harap-harapkan), atau Ia memberi rahmat kepada kami (sehingga kami dapat mengalahkan kamu), - maka siapakah yang dapat melindungi orang-orang yang kafir dari azab seksa yang tidak terperi sakitnya?\".", "Tegaskan (wahai Muhammad, kepada mereka): \"Allah Dia lah Yang Maha Pemurah, yang kami beriman kepadaNya, dan yang kepadaNya kami berserah diri; oleh itu kamu akan mengetahui kelak siapakah yang berada dalam kesesatan yang nyata\".", "Katakanlah lagi: \"Bagaimana fikiran kamu, sekiranya air kamu hilang lenyap (di telan bumi), maka siapakah (selain Allah) yang dapat mendatangkan kepada kamu air yang sentiasa terpancar mengalir?\"."], "audio": {"ar.alafasy": ["https://cdn.islamic.network/quran/audio/128/ar.alafasy/5242.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5243.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5244.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5245.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5246.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5247.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5248.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5249.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5250.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5251.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5252.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5253.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5254.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5255.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5256.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5257.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5258.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5259.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5260.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5261.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5262.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5263.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5264.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5265.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5266.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5267.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5268.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5269.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5270.mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5271.mp3"], "ar.husary": ["https://cdn.islamic.network/quran/audio/128/ar.husary/5242.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5243.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5244.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5245.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5246.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5247.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5248.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5249.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5250.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5251.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5252.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5253.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5254.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5255.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5256.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5257.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5258.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5259.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5260.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5261.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5262.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5263.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5264.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5265.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5266.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5267.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5268.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5269.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5270.mp3", "https://cdn.islamic.network/quran/audio/128/ar.husary/5271.mp3"], "ar.minshawi": ["https://cdn.islamic.network/quran/audio/128/ar.minshawi/5242.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5243.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5244.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5245.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5246.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5247.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5248.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5249.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5250.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5251.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5252.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5253.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5254.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5255.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5256.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5257.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5258.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5259.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5260.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5261.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5262.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5263.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5264.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5265.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5266.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5267.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5268.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5269.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5270.mp3", "https://cdn.islamic.network/quran/audio/128/ar.minshawi/5271.mp3"], "ar.abdulbasitmurattal": ["https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5242.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5243.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5244.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5245.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5246.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5247.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5248.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5249.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5250.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5251.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5252.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5253.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5254.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5255.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5256.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5257.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5258.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5259.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5260.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5261.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5262.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5263.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5264.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5265.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5266.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5267.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5268.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5269.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5270.mp3", "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/5271.mp3"]}};</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='hafazMulk_v1';
+let S={passed:{},best:{},name:'',kod:'',qari:'ar.alafasy',thr:80,pin:'1234',cur:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- teks ---------- */
+const norm=t=>t.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/g,'')
+ .replace(/[آأإٱٲٳٵ]/g,'ا').replace(/ة/g,'ه')
+ .replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
+ .replace(/[^ا-ي\s]/g,' ');
+const tok=t=>{const o=[];for(const w of t.trim().split(/\s+/)){const n=norm(w).replace(/\s+/g,'');if(n)o.push({w,n})}return o};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function same(a,b){if(a===b)return true;const L=Math.max(a.length,b.length);if(L<=3)return lev(a,b)<=(L===3?1:0)&&a[0]===b[0];return 1-lev(a,b)/L>=0.7}
+/* gabung huruf tunggal (cth "و") dengan perkataan berikut */
+function spokenWords(t){const w=norm(t).split(/\s+/).filter(Boolean),o=[];for(let i=0;i<w.length;i++){if(w[i].length===1&&w[i+1]){o.push(w[i]+w[i+1]);i++}else o.push(w[i])}return o}
+/* padanan susunan (LCS kabur) */
+function check(target,spoken){
+  const T=target.length,P=spoken.length;
+  const dp=Array.from({length:T+1},()=>new Int16Array(P+1));
+  for(let i=1;i<=T;i++)for(let j=1;j<=P;j++){
+    const m=same(target[i-1].n,spoken[j-1])?dp[i-1][j-1]+1:-1;
+    dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1],m)}
+  const ok=new Array(T).fill(false);let i=T,j=P;
+  while(i>0&&j>0){if(same(target[i-1].n,spoken[j-1])&&dp[i][j]===dp[i-1][j-1]+1){ok[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  return ok}
+
+/* ---------- hantar ke Google Sheet ---------- */
+const QK='hafazMulk_q';let Q=[];try{Q=JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){}
+const API=()=>(window.API_URL||'').trim();
+const kodAnak=()=>S.kod||(S.name.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30))||'anak';
+let busy=false;
+function syncTxt(t){$('sync').textContent=t}
+function send(ev){if(!API())return;Q.push(Object.assign({kod:kodAnak(),nama:S.name},ev));if(Q.length>300)Q=Q.slice(-300);try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}flush()}
+async function flush(){
+  if(!API()){syncTxt('');return}
+  if(busy)return;if(!Q.length){syncTxt('Kemajuan dihantar kepada ibu bapa (kod: '+kodAnak()+')');return}
+  busy=true;syncTxt('Menghantar kemajuan…');
+  try{while(Q.length){
+      const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Q[0])});
+      const j=await r.json();if(!j.ok&&!/tidak sah/.test(j.error||''))throw new Error(j.error);
+      Q.shift();try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
+    syncTxt('Kemajuan dihantar kepada ibu bapa (kod: '+kodAnak()+')')}
+  catch(e){syncTxt('Belum dihantar ('+Q.length+'). Akan cuba lagi bila ada internet.')}
+  busy=false}
+window.addEventListener('online',flush);setInterval(flush,60000);
+
+/* ---------- paparan ---------- */
+let mode='learn';
+const unlocked=n=>n===1||!!S.passed[n-1];
+function grid(){
+  let h='';for(let n=1;n<=30;n++){const c=S.passed[n]?'done':unlocked(n)?'cur':'';h+=`<button data-n="${n}" class="${c} ${unlocked(n)?'open':''} ${n===S.cur?'sel':''}" aria-label="Ayat ${n}${unlocked(n)?'':' (berkunci)'}">${unlocked(n)?n:'🔒'}</button>`}
+  $('grid').innerHTML=h;
+  const d=Object.keys(S.passed).length;$('doneN').textContent=d;$('pct').textContent=Math.round(d/30*100)+'%';$('barFill').style.width=(d/30*100)+'%';
+  $('hello').textContent=S.name?`Ayuh ${S.name}, satu ayat demi satu ayat`:'Satu ayat demi satu ayat';
+}
+function show(){
+  const n=S.cur;
+  $('title').innerHTML=`Ayat ${n} <small>${S.passed[n]?'Sudah hafal'+(S.best[n]?' · markah terbaik '+S.best[n]+'%':''):'Belum hafal'}</small>`;
+  $('prev').disabled=n<=1;$('next').disabled=n>=30||!unlocked(n+1);
+  $('bism').textContent=n===1?D.bism:'';$('bism').classList.toggle('hide',n!==1);
+  $('ayat').innerHTML=esc(D.u[n-1])+`<span class="num">${arNum(n)}</span>`;
+  $('trans').textContent=D.ms[n-1];
+  $('hint').textContent='';$('result').innerHTML='';$('live').textContent='';
+  $('status').textContent='Tekan mikrofon, kemudian baca';
+  setMode(mode);grid();stopAudio();
+}
+function setMode(m){mode=m;$('learn').classList.toggle('hide',m!=='learn');$('test').classList.toggle('hide',m!=='test');$('tLearn').classList.toggle('on',m==='learn');$('tTest').classList.toggle('on',m==='test');if(m==='test')stopAudio()}
+function go(n){if(n<1||n>30||!unlocked(n))return;stopRec(true);S.cur=n;save();show();window.scrollTo({top:$('view').offsetTop-10,behavior:'smooth'})}
+
+/* ---------- audio ---------- */
+const aud=$('aud');let left=0;
+function stopAudio(){aud.pause();left=0;$('play').lastChild.textContent='Dengar'}
+$('play').onclick=()=>{
+  if(!aud.paused){stopAudio();return}
+  left=+$('rep').value;aud.src=D.audio[S.qari][S.cur-1];aud.playbackRate=+$('spd').value;
+  aud.play().then(()=>{$('play').lastChild.textContent='Berhenti'}).catch(()=>{$('play').lastChild.textContent='Dengar';$('trans').textContent='Audio tak dapat dimainkan. Pastikan ada internet.'});
+};
+aud.onended=()=>{left--;if(left>0){setTimeout(()=>{aud.currentTime=0;aud.playbackRate=+$('spd').value;aud.play().catch(()=>{})},700)}else stopAudio()};
+$('spd').onchange=()=>{aud.playbackRate=+$('spd').value};
+
+/* ---------- pengecaman suara ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,sessions=[],parts=[],interim='',timer=0;
+if(!SR){$('nosr').textContent='Pelayar ini tak menyokong semakan suara. Sila buka app ini dalam Google Chrome.';}
+function startRec(){
+  if(!SR){$('status').textContent='Sila buka app ini dalam Google Chrome untuk guna mikrofon.';return}
+  stopAudio();sessions=[];parts=[];interim='';$('result').innerHTML='';$('live').textContent='';
+  rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{parts=[];interim='';
+    for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(!t)continue;
+      if(e.results[i].isFinal){const l=parts[parts.length-1];if(l&&t.startsWith(l))parts[parts.length-1]=t;else parts.push(t)}else interim=t}
+    $('live').textContent=[...sessions,...parts,interim].join(' ')};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listening=false;$('status').textContent='Mikrofon tidak dibenarkan. Benarkan mikrofon untuk laman ini dalam tetapan Chrome.'}
+    else if(e.error==='network'){listening=false;$('status').textContent='Semakan suara perlukan internet.'}};
+  rec.onend=()=>{const s=parts.join(' ')||interim;if(s)sessions.push(s);parts=[];interim='';
+    if(listening){try{rec.start()}catch(e){finish()}}else finish()};
+  try{rec.start();listening=true;$('mic').classList.add('rec');$('status').textContent='Sedang mendengar… tekan sekali lagi bila selesai';
+    clearTimeout(timer);timer=setTimeout(()=>stopRec(),120000)}catch(e){$('status').textContent='Mikrofon tak dapat dimulakan. Cuba lagi.'}
+}
+function stopRec(silent){if(!rec)return;listening=false;clearTimeout(timer);if(silent){rec.onend=null;try{rec.abort()}catch(e){}rec=null;$('mic').classList.remove('rec');return}try{rec.stop()}catch(e){finish()}}
+function finish(){
+  $('mic').classList.remove('rec');if(!rec)return;rec=null;
+  const said=sessions.join(' ').trim();
+  if(!said){$('status').textContent='Tiada bacaan didengar. Dekatkan telefon dan baca dengan jelas.';return}
+  $('status').textContent='Semakan selesai';
+  const target=tok(D.s[S.cur-1]);const ok=check(target,spokenWords(said));
+  const got=ok.filter(Boolean).length,score=Math.round(got/target.length*100),pass=score>=S.thr;
+  const words=target.map((t,i)=>`<span class="${ok[i]?'g':'r'}">${esc(t.w)}</span>`).join(' ');
+  const wrong=target.length-got;
+  let btns='';
+  send({action:'log',jenis:'ayat',ayat:S.cur,markah:score,lulus:pass,cara:'suara',bacaan:said.slice(0,500)});
+  if(pass){markPass(score);btns=S.cur<30?`<button class="btn go" id="toNext">Ayat ${S.cur+1} sudah dibuka. Teruskan</button>`:''}
+  else btns=`<button class="btn" id="again">Cuba lagi</button><button class="btn ghost" id="relearn">Dengar semula</button>`;
+  $('result').innerHTML=`<div class="res ${pass?'ok':'no'}"><div class="score">${score}%</div>
+   <p style="margin:6px 0 0;font-weight:700">${pass?'Bagus! Ayat ini lulus.':`Belum lulus. Ada ${wrong} perkataan perlu dibaiki (warna merah). Perlu ${S.thr}%.`}</p>
+   <div class="words ar">${words}</div><div class="row">${btns}</div></div>`;
+  if($('toNext'))$('toNext').onclick=()=>{mode='learn';go(S.cur+1)};
+  if($('again'))$('again').onclick=()=>{$('result').innerHTML='';$('live').textContent='';$('hint').textContent=''};
+  if($('relearn'))$('relearn').onclick=()=>setMode('learn');
+}
+function markPass(score){const n=S.cur,first=!S.passed[n];S.passed[n]=true;S.best[n]=Math.max(S.best[n]||0,score);save();grid();
+  $('title').innerHTML=`Ayat ${n} <small>Sudah hafal · markah terbaik ${S.best[n]}%</small>`;$('next').disabled=n>=30;
+  if(first&&Object.keys(S.passed).length===30){$('doneTxt').textContent=(S.name?S.name+' sudah':'Sudah')+' menghafal semua 30 ayat Surah al-Mulk.';$('mDone').classList.remove('hide')}}
+$('mic').onclick=()=>{listening?stopRec():startRec()};
+$('btnHint').onclick=()=>{const w=D.s[S.cur-1].split(' ');$('hint').textContent=w.slice(0,Math.min(2,w.length)).join(' ')+' …'};
+
+/* ---------- PIN ibu bapa ---------- */
+let pinCb=null;
+function askPin(t,cb){$('pinT').textContent=t;$('pin').value='';$('pinMsg').textContent='';pinCb=cb;$('mPin').classList.remove('hide');setTimeout(()=>$('pin').focus(),50)}
+$('pinX').onclick=()=>$('mPin').classList.add('hide');
+$('pinOk').onclick=()=>{if($('pin').value!==S.pin){$('pinMsg').textContent='PIN salah';return}$('mPin').classList.add('hide');pinCb&&pinCb()};
+$('btnParent').onclick=()=>askPin('Ibu bapa sahkan ayat '+S.cur+' sudah dihafal',()=>{stopRec(true);markPass(100);send({action:'log',jenis:'ayat',ayat:S.cur,markah:100,lulus:true,cara:'ibubapa',bacaan:''});
+  $('result').innerHTML=`<div class="res ok"><div class="score">Lulus</div><p style="margin:6px 0 0;font-weight:700">Disahkan oleh ibu bapa.</p><div class="row">${S.cur<30?'<button class="btn go" id="toNext2">Teruskan ke ayat '+(S.cur+1)+'</button>':''}</div></div>`;
+  if($('toNext2'))$('toNext2').onclick=()=>{mode='learn';go(S.cur+1)}});
+
+/* ---------- tetapan ---------- */
+$('btnSet').onclick=()=>{$('name').value=S.name;$('kod').value=S.kod||kodAnak();$('qari').value=S.qari;$('thr').value=S.thr;$('thrV').textContent=S.thr;$('pinNew').value='';$('pinOld').value='';$('msg').textContent='';$('mSet').classList.remove('hide')};
+$('thr').oninput=()=>$('thrV').textContent=$('thr').value;
+$('setX').onclick=()=>$('mSet').classList.add('hide');
+$('setOk').onclick=()=>{
+  if($('pinOld').value!==S.pin){$('msg').textContent='Masukkan PIN ibu bapa sekarang untuk simpan.';return}
+  const np=$('pinNew').value.trim();if(np&&!/^\d{4}$/.test(np)){$('msg').textContent='PIN baharu mesti 4 nombor.';return}
+  const kd=$('kod').value.trim().toLowerCase();if(kd&&!/^[a-z0-9_-]{2,30}$/.test(kd)){$('msg').textContent='Kod anak hanya huruf kecil dan nombor, tanpa jarak.';return}
+  S.name=$('name').value.trim();S.kod=kd;S.qari=$('qari').value;S.thr=+$('thr').value;if(np)S.pin=np;save();$('mSet').classList.add('hide');show()};
+$('reset').onclick=()=>{if($('pinOld').value!==S.pin){$('msg').textContent='Masukkan PIN ibu bapa sekarang dahulu.';return}
+  if($('reset').dataset.c!=='1'){$('reset').dataset.c='1';$('reset').textContent='Tekan lagi untuk padam';return}
+  $('reset').dataset.c='';$('reset').textContent='Padam kemajuan';S.passed={};S.best={};S.cur=1;save();send({action:'reset'});$('mSet').classList.add('hide');show()};
+$('doneX').onclick=()=>$('mDone').classList.add('hide');
+
+/* ---------- butang ---------- */
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.n)};
+$('prev').onclick=()=>go(S.cur-1);$('next').onclick=()=>go(S.cur+1);
+$('tLearn').onclick=()=>{stopRec(true);setMode('learn')};
+$('tTest').onclick=()=>setMode('test');$('goTest').onclick=()=>setMode('test');
+$('tglTr').onclick=()=>$('trans').classList.toggle('hide');
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();stopRec()}});
+if(!unlocked(S.cur))S.cur=1;
+show();flush();
+}
+</script>
+</body>
+</html>

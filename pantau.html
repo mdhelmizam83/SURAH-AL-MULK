@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060a18">
+<title>Pantau Hafazan Al-Mulk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060a18;--card:#0d1430;--line:#1f2b5c;--ink:#eef3ff;--mute:#9fb0d9;--em:#1dffb0;--gold:#ffd23f;--pink:#ff3d8b;--red:#ff4d6d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#16245a 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;border-radius:14px;min-height:46px;padding:0 16px;font-weight:700;background:#16204a;border:1px solid #2c3b7a}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--em);color:#04211a;border:0;box-shadow:0 0 20px rgba(29,255,176,.55)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+.card{background:linear-gradient(180deg,#111a3d,#0b1230);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.hide{display:none!important}
+.ar{font-family:"Amiri Quran",serif;direction:rtl}
+h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
+h1 b{color:var(--em);text-shadow:0 0 18px rgba(29,255,176,.7)}
+.sub{margin:2px 0 14px;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;align-items:center;gap:10px">
+  <div style="flex:1"><h1>Pantau <b>Al-Mulk</b></h1><p class="sub" id="upd">Kemajuan hafazan anak</p></div>
+  <button id="out" class="hide">Tukar anak</button>
+</header>
+
+<style>
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px;color:var(--mute)}
+.card input{width:100%;font-size:16px;background:#16204a;border:1px solid #2c3b7a;border-radius:12px;min-height:46px;padding:0 12px}
+#err{color:var(--red);font-weight:700;min-height:22px}
+</style>
+<section class="card" id="login">
+  <p style="margin:0">Masukkan kod anak yang sama seperti dalam Tetapan app Hafaz Al-Mulk.</p>
+  <label for="kod">Kod anak</label><input id="kod" autocapitalize="off" placeholder="Contoh: aisyah">
+  <label for="pin">PIN pantau</label><input id="pin" inputmode="numeric" maxlength="8" placeholder="PIN dalam Google Sheet (asal 1234)">
+  <p id="err"></p>
+  <button class="go" id="masuk" style="width:100%">Lihat kemajuan</button>
+</section>
+
+<style>
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--em) calc(var(--p)*1%),#18224e 0);box-shadow:0 0 26px rgba(29,255,176,.45)}
+.ring div{width:92px;height:92px;border-radius:50%;background:#0b1230;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:30px;color:var(--em)}
+.ring small{color:var(--mute);font-size:12px}
+.hero h2{margin:0;font-size:24px;line-height:1.15}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{background:#0a1028;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:24px;color:var(--gold);text-shadow:0 0 14px rgba(255,210,63,.4)}
+.stats span{font-size:12px;color:var(--mute)}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+#grid div{min-height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;background:#0f1738;border:1px solid var(--line);color:#4f5f92;line-height:1}
+#grid div small{display:block;font-size:10px;font-weight:700;margin-top:2px}
+#grid .done{background:rgba(255,210,63,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.35)}
+#grid .try{background:rgba(255,61,139,.14);border-color:var(--pink);color:#ff9cc4}
+@media(max-width:420px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:5px}
+h3{margin:0 0 10px;font-size:18px}
+.log{list-style:none;margin:0;padding:0}
+.log li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.log li:first-child{border-top:0}
+.log b{font-size:15px}
+.log .t{font-size:13px;color:var(--mute)}
+.pill{font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;align-self:start}
+.ok{background:rgba(29,255,176,.15);color:var(--em)}
+.no{background:rgba(255,77,109,.15);color:#ff9aac}
+.log details{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.log details p{font-size:20px;color:#c9d6ff;margin:4px 0 0;line-height:1.8}
+</style>
+<div id="dash" class="hide">
+  <section class="card">
+    <div class="hero">
+      <div class="ring" id="ring" style="--p:0"><div><span><b id="n">0</b><br><small>/ 30 ayat</small></span></div></div>
+      <div><h2 id="nama">—</h2><p class="sub" style="margin:4px 0 0" id="akhir"></p></div>
+    </div>
+    <div class="stats">
+      <div><b id="sNext">1</b><span>Ayat sedang dihafal</span></div>
+      <div><b id="sToday">0</b><span>Cubaan hari ini</span></div>
+      <div><b id="sAll">0</b><span>Jumlah cubaan</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h3>Peta 30 ayat</h3>
+    <div id="grid"></div>
+    <div class="key"><span><i style="background:var(--gold)"></i>Sudah hafal (markah terbaik)</span><span><i style="background:var(--pink)"></i>Sedang dicuba</span><span><i style="background:#1f2b5c"></i>Belum mula</span></div>
+  </section>
+  <section class="card">
+    <h3>Aktiviti terkini</h3>
+    <ul class="log" id="log"></ul>
+  </section>
+  <button id="refresh" style="width:100%">Muat semula</button>
+</div>
+<p id="cfg" style="color:var(--red);font-weight:700"></p>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K='hafazMulk_pantau';
+let A={kod:'',pin:''};try{Object.assign(A,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API=()=>(window.API_URL||'').trim();
+if(!API())$('cfg').textContent='Pautan Apps Script belum dimasukkan dalam fail config.js.';
+
+async function load(){
+  if(!API())return;
+  $('masuk').disabled=true;$('refresh').disabled=true;$('err').textContent='';$('upd').textContent='Memuatkan…';
+  try{
+    const r=await fetch(API()+'?action=pantau&kod='+encodeURIComponent(A.kod)+'&pin='+encodeURIComponent(A.pin));
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error);
+    try{localStorage.setItem(K,JSON.stringify(A))}catch(e){}
+    draw(j.data);$('login').classList.add('hide');$('dash').classList.remove('hide');$('out').classList.remove('hide');
+    const d=new Date();$('upd').textContent='Dikemas kini '+d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    $('upd').textContent='Kemajuan hafazan anak';
+    if($('dash').classList.contains('hide'))$('err').textContent=e.message==='Failed to fetch'?'Tiada sambungan internet atau pautan salah.':e.message;
+    else $('upd').textContent='Gagal muat semula. Cuba lagi.';
+  }
+  $('masuk').disabled=false;$('refresh').disabled=false;
+}
+
+function draw(d){
+  const m={};d.kemajuan.forEach(o=>m[o.ayat]=o);
+  const done=d.kemajuan.filter(o=>o.lulus).length;
+  let next=1;while(next<=30&&m[next]&&m[next].lulus)next++;
+  $('nama').textContent=d.nama||A.kod;
+  $('n').textContent=done;$('ring').style.setProperty('--p',done/30*100);
+  $('sNext').textContent=next>30?'Tamat':next;$('sToday').textContent=d.cubaan_hari_ini;$('sAll').textContent=d.jumlah_cubaan;
+  $('akhir').textContent=d.log.length?'Aktiviti terakhir: '+d.log[0].masa:'';
+  let g='';for(let n=1;n<=30;n++){const o=m[n];const c=o?(o.lulus?'done':'try'):'';g+=`<div class="${c}" title="Ayat ${n}"><span>${n}${o?`<small>${o.lulus?o.markah+'%':o.cubaan+'x'}</small>`:''}</span></div>`}
+  $('grid').innerHTML=g;
+  $('log').innerHTML=d.log.length?d.log.map(o=>{
+    if(o.jenis==='reset')return `<li><div><b>Kemajuan dipadam</b><div class="t">${esc(o.masa)}</div></div><span class="pill no">Reset</span></li>`;
+    const how=o.cara==='ibubapa'?'Disahkan ibu bapa':'Semakan suara';
+    return `<li><div><b>Ayat ${esc(o.ayat)} · ${esc(o.markah)}%</b><div class="t">${esc(o.masa)} · ${how}</div></div><span class="pill ${o.lulus?'ok':'no'}">${o.lulus?'Lulus':'Belum lulus'}</span>${o.bacaan?`<details><summary>Apa yang didengar oleh app</summary><p class="ar">${esc(o.bacaan)}</p></details>`:''}</li>`}).join(''):'<li><span class="t">Belum ada cubaan.</span></li>';
+}
+
+$('masuk').onclick=()=>{A.kod=$('kod').value.trim().toLowerCase();A.pin=$('pin').value.trim();
+  if(!A.kod||!A.pin){$('err').textContent='Isi kod anak dan PIN.';return}load()};
+$('pin').onkeydown=e=>{if(e.key==='Enter')$('masuk').click()};
+$('refresh').onclick=load;
+$('out').onclick=()=>{A={kod:'',pin:''};try{localStorage.removeItem(K)}catch(e){}$('dash').classList.add('hide');$('login').classList.remove('hide');$('out').classList.add('hide');$('kod').value='';$('pin').value=''};
+setInterval(()=>{if(!document.hidden&&!$('dash').classList.contains('hide'))load()},60000);
+if(A.kod&&A.pin){$('kod').value=A.kod;load()}
+}
+</script>
+</body>
+</html>
